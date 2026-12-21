@@ -6,7 +6,7 @@ Zoom Meeting Overlay adds a customizable meeting frame, logos and timers to an O
 
 ## Quick start
 
-For a basic preview, open [zoom_meeting_overlay_v2.html](zoom_meeting_overlay_v2.html). On macOS, use `Start ZMO for OBS.command` for the OBS workflow. Keep its Terminal window open.
+For a basic preview, open [zoom_meeting_overlay_v2.html](zoom_meeting_overlay_v2.html). On macOS, install Python 3 and run `Start ZMO for OBS.command`. Keep its Terminal window open.
 
 ## Features
 
@@ -20,7 +20,7 @@ Use the local URL from the launcher in an OBS Browser Source. Check the preview 
 ## OBS Setup
 
 1. Add a **Browser Source**.
-2. Set the URL to the standalone overlay: `http://localhost:8000/zoom_meeting_overlay_v2.html`.
+2. For the Sticker theme, paste the URL printed by the launcher (default `http://localhost:8000/obs-sticker.html`). For the standard overlay, use `http://localhost:8000/zoom_meeting_overlay_v2.html`. If you set `ZMO_PORT`, use that port in both URLs.
 3. Set width to `1280` and height to `720`.
 4. Optional: enable **Refresh browser when scene becomes active** if you want OBS to reload the overlay on scene switch.
 5. Optional: enable **Shutdown source when not visible** if you want timers to stop while hidden. Behavior varies by OBS version and browser-source settings.
