@@ -2,6 +2,8 @@
 
 Zoom Meeting Overlay adds a customizable meeting frame, logos and timers to an OBS Browser Source.
 
+![Overlay preview with the Look panel, a workshop title and a running meeting timer](docs/screenshots/workflow.png)
+
 ## Quick start
 
 For a basic preview, open [zoom_meeting_overlay_v2.html](zoom_meeting_overlay_v2.html). On macOS, use `Start ZMO for OBS.command` for the OBS workflow. Keep its Terminal window open.
