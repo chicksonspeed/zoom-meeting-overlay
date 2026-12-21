@@ -1,0 +1,2866 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Zoom Meeting Overlay</title>
+<style>
+:root{
+  --acid:#a3ff2e;
+  --acid-soft:rgba(163,255,46,.78);
+  --panel:rgba(8,8,10,.66);
+  --stroke:rgba(163,255,46,.58);
+  --text:#f5f5f2;
+  --dot-scale:1;
+  --spin-angle:0deg;
+  --logo-glow:.6;
+  --sweep-left:-60%;
+  --sweep-opacity:.22;
+}
+
+body.corporate{
+  --acid:#4fd1ff;
+  --acid-soft:rgba(79,209,255,.75);
+  --stroke:rgba(79,209,255,.58);
+}
+
+body.corporate .name,
+body.corporate .eyebrow,
+body.corporate #website,
+body.corporate #passcode-text{
+  background:linear-gradient(90deg,#4fd1ff 0%,#ffffff 28%,#ff3ef7 56%,#e8b4ff 78%,#4fd1ff 100%);
+  background-size:200% 100%;
+  animation:seamlessTextGradient 16s linear infinite;
+  -webkit-background-clip:text;
+  background-clip:text;
+  color:transparent;
+}
+
+body.neon-raver{
+  --acid:#ffdd1a;
+  --acid-soft:rgba(255,221,26,.8);
+  --stroke:rgba(255,221,26,.60);
+}
+
+body.neon-raver .pill{
+  border-color:transparent;
+  position:relative;
+}
+
+body.neon-raver .brand-block,
+body.neon-raver .logo-wrap,
+body.neon-raver .settings-toggle,
+body.neon-raver .settings-panel,
+body.neon-raver .settings-row input,
+body.neon-raver .settings-row select,
+body.neon-raver .settings-btn,
+body.neon-raver .topright-segment,
+body.neon-raver .dose-mode-segment{
+  border-color:transparent;
+  position:relative;
+}
+
+body.neon-raver .pill{--stroke-w:3px}
+body.neon-raver .brand-block,
+body.neon-raver .logo-wrap,
+body.neon-raver .settings-toggle,
+body.neon-raver .settings-panel,
+body.neon-raver .settings-row input,
+body.neon-raver .settings-row select,
+body.neon-raver .settings-btn,
+body.neon-raver .topright-segment,
+body.neon-raver .dose-mode-segment{--stroke-w:1px}
+
+body.neon-raver .pill::before{
+  content:"";
+  position:absolute;
+  inset:-3px;
+  padding:var(--stroke-w,3px);
+  border-radius:inherit;
+  background:linear-gradient(90deg,#ffdd1a,#41f6ff,#c86bff,#ff3ef7,#ffdd1a);
+  background-size:200% 100%;
+  animation:strokeMove 10s linear infinite;
+  pointer-events:none;
+  mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite:xor;
+  mask-composite:exclude;
+  opacity:.9;
+}
+
+body.neon-raver .brand-block::before,
+body.neon-raver .logo-wrap::before,
+body.neon-raver .settings-toggle::before,
+body.neon-raver .settings-panel::before,
+body.neon-raver .settings-row input::before,
+body.neon-raver .settings-row select::before,
+body.neon-raver .settings-btn::before,
+body.neon-raver .topright-segment::before,
+body.neon-raver .dose-mode-segment::before{
+  content:"";
+  position:absolute;
+  inset:0;
+  padding:var(--stroke-w,2px);
+  border-radius:inherit;
+  background:linear-gradient(90deg,#ffdd1a,#41f6ff,#c86bff,#ff3ef7,#ffdd1a);
+  background-size:200% 100%;
+  animation:strokeMove 10s linear infinite;
+  pointer-events:none;
+  mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite:xor;
+  mask-composite:exclude;
+  opacity:.9;
+}
+
+body.neon-raver .name,
+body.neon-raver .eyebrow,
+body.neon-raver #website,
+body.neon-raver #passcode-text{
+  background:linear-gradient(120deg,#ffdd1a 0%,#41f6ff 30%,#ff3ef7 62%,#c86bff 82%,#ffdd1a 100%);
+  background-size:200% 100%;
+  animation:seamlessTextGradient 18s linear infinite;
+  -webkit-background-clip:text;
+  background-clip:text;
+  color:transparent;
+}
+
+/* Acid / magenta: seamless hue loops */
+body.acid .name,
+body.acid .eyebrow,
+body.acid #website,
+body.acid #passcode-text{
+  background:linear-gradient(90deg,#b8ff4a 0%,#e8ff3d 22%,#7aff2e 48%,#d4ff6a 74%,#b8ff4a 100%);
+  background-size:200% 100%;
+  animation:seamlessTextGradient 20s linear infinite;
+  -webkit-background-clip:text;
+  background-clip:text;
+  color:transparent;
+}
+
+body.magenta .name,
+body.magenta .eyebrow,
+body.magenta #website,
+body.magenta #passcode-text{
+  background:linear-gradient(90deg,#ff3ef7 0%,#ff7adb 26%,#c86bff 52%,#ff66e8 78%,#ff3ef7 100%);
+  background-size:200% 100%;
+  animation:seamlessTextGradient 17s linear infinite;
+  -webkit-background-clip:text;
+  background-clip:text;
+  color:transparent;
+}
+
+body.blackout .name,
+body.blackout .eyebrow,
+body.blackout #website,
+body.blackout #passcode-text{
+  background:linear-gradient(90deg,#ffffff 0%,#e8e8ea 28%,#c8c8cc 52%,#f4f4f6 76%,#ffffff 100%);
+  background-size:200% 100%;
+  animation:seamlessTextGradient 22s linear infinite;
+  -webkit-background-clip:text;
+  background-clip:text;
+  color:transparent;
+}
+
+/* Custom gradient: four independent hue stops, animated */
+body.custom{
+  --hue-1:30;
+  --hue-2:170;
+  --hue-3:280;
+  --hue-4:340;
+  --custom-grad:linear-gradient(90deg,
+    hsl(var(--hue-1),95%,58%)  0%,
+    hsl(var(--hue-2),92%,58%) 25%,
+    hsl(var(--hue-3),90%,58%) 50%,
+    hsl(var(--hue-4),88%,58%) 75%,
+    hsl(var(--hue-1),95%,58%) 100%);
+  --acid:hsl(var(--hue-1), 92%, 58%);
+  --acid-soft:hsla(var(--hue-1), 92%, 58%, 0.78);
+  --stroke:transparent;
+}
+
+/* Solid: single flat hue */
+body.solid{
+  --hue-solid:200;
+  --acid:hsl(var(--hue-solid),92%,58%);
+  --acid-soft:hsla(var(--hue-solid),92%,58%,0.78);
+  --stroke:hsla(var(--hue-solid),80%,58%,0.45);
+}
+
+body.solid .brand-block{
+  border-width:2px;
+}
+
+body.solid .eyebrow,
+body.solid #passcode-text{
+  color:#ffffff;
+  background:none;
+  -webkit-background-clip:unset;
+  background-clip:unset;
+}
+
+body.solid .name{
+  color:var(--acid);
+  background:none;
+  -webkit-background-clip:unset;
+  background-clip:unset;
+  animation:textPulseSolid 18s ease-in-out infinite;
+}
+
+@keyframes textPulseSolid{
+  0%  { text-shadow:0 0 4px  var(--acid-soft) }
+  50% { text-shadow:0 0 18px var(--acid), 0 0 32px var(--acid-soft) }
+  100%{ text-shadow:0 0 4px  var(--acid-soft) }
+}
+
+
+/* Animated gradient strokes on pills and UI borders */
+body.custom .pill{
+  border-color:transparent;
+  position:relative;
+}
+
+body.custom .brand-block,
+body.custom .logo-wrap,
+body.custom .settings-toggle,
+body.custom .settings-panel,
+body.custom .settings-row input,
+body.custom .settings-row select,
+body.custom .settings-btn,
+body.custom .topright-segment,
+body.custom .dose-mode-segment{
+  border-color:transparent;
+  position:relative;
+}
+
+body.custom .pill{--stroke-w:3px}
+body.custom .brand-block,
+body.custom .logo-wrap,
+body.custom .settings-toggle,
+body.custom .settings-panel,
+body.custom .settings-row input,
+body.custom .settings-row select,
+body.custom .settings-btn,
+body.custom .topright-segment,
+body.custom .dose-mode-segment{--stroke-w:1px}
+
+body.custom .pill::before{
+  content:"";
+  position:absolute;
+  inset:-3px;
+  padding:var(--stroke-w,3px);
+  border-radius:inherit;
+  background:var(--custom-grad);
+  background-size:200% 100%;
+  animation:strokeMove 10s linear infinite;
+  pointer-events:none;
+  mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite:xor;
+  mask-composite:exclude;
+  opacity:.9;
+}
+
+body.custom .brand-block::before,
+body.custom .logo-wrap::before,
+body.custom .settings-toggle::before,
+body.custom .settings-panel::before,
+body.custom .settings-row input::before,
+body.custom .settings-row select::before,
+body.custom .settings-btn::before,
+body.custom .topright-segment::before,
+body.custom .dose-mode-segment::before{
+  content:"";
+  position:absolute;
+  inset:0;
+  padding:var(--stroke-w,2px);
+  border-radius:inherit;
+  background:var(--custom-grad);
+  background-size:200% 100%;
+  animation:strokeMove 10s linear infinite;
+  pointer-events:none;
+  mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite:xor;
+  mask-composite:exclude;
+  opacity:.9;
+}
+
+body.custom .name,
+body.custom .eyebrow,
+body.custom #website,
+body.custom #passcode-text{
+  background:var(--custom-grad);
+  background-size:200% 100%;
+  animation:seamlessTextGradient 10s linear infinite;
+  -webkit-background-clip:text;
+  background-clip:text;
+  color:transparent;
+}
+
+body.blackout{
+  --acid:#ffffff;
+  --acid-soft:rgba(255,255,255,.7);
+  --stroke:rgba(255,255,255,.45);
+}
+
+body.magenta{
+  --acid:#ff3ef7;
+  --acid-soft:rgba(255,62,247,.75);
+  --stroke:rgba(255,62,247,.58);
+}
+
+*{box-sizing:border-box}
+
+html,body{
+  margin:0;
+  width:1280px;
+  height:720px;
+  overflow:hidden;
+  background:transparent;
+  color:var(--text);
+  font-family:Inter,Arial,Helvetica,sans-serif;
+}
+
+.overlay{
+  position:relative;
+  width:1280px;
+  height:720px;
+  pointer-events:auto;
+  background:transparent;
+}
+
+.overlay::before{
+  content:none;
+}
+
+.overlay > *{pointer-events:none}
+.settings-wrap{pointer-events:auto}
+.passcode-pill.is-editable{pointer-events:auto;cursor:text}
+.passcode-pill.is-editable:focus,
+.passcode-pill.is-editable:hover{
+  box-shadow:0 0 0 2px color-mix(in srgb, var(--acid) 28%, transparent);
+}
+
+.pill{
+  display:inline-flex;
+  align-items:center;
+  height:40px;
+  padding:0 16px;
+  border-radius:999px;
+  border:3px solid var(--stroke);
+  background:var(--panel);
+  font-size:13px;
+  font-weight:800;
+  letter-spacing:.12em;
+  text-transform:uppercase;
+}
+
+.corner-pill{
+  position:absolute;
+  left:20px;
+  top:20px;
+  gap:10px;
+}
+
+.top-right-slot{
+  position:absolute;
+  top:20px;
+  right:20px;
+  display:flex;
+  align-items:center;
+  gap:10px;
+  pointer-events:none;
+}
+
+.top-right-pane.is-hidden{display:none!important}
+
+
+.meeting-id-cluster{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  white-space:nowrap;
+  flex-shrink:0;
+}
+
+.meeting-id-label{
+  font-size:13px;
+  font-weight:800;
+  letter-spacing:.12em;
+  text-transform:uppercase;
+  color:var(--acid);
+}
+
+.meeting-id-pill{
+  letter-spacing:0;
+  text-transform:none;
+  white-space:nowrap;
+  flex-shrink:0;
+}
+
+#meeting-id-text{
+  color:#ffffff;
+  font-weight:800;
+  letter-spacing:.08em;
+  -webkit-text-fill-color:#ffffff;
+  background:none!important;
+  -webkit-background-clip:border-box!important;
+  background-clip:border-box!important;
+}
+
+body.corporate #meeting-id-text,
+body.neon-raver #meeting-id-text,
+body.custom #meeting-id-text{
+  background:none!important;
+  color:#ffffff!important;
+  -webkit-text-fill-color:#ffffff!important;
+  -webkit-background-clip:border-box!important;
+  background-clip:border-box!important;
+}
+
+.passcode-pill{color:var(--acid)}
+
+.corner-pill svg{
+  width:12px;
+  height:12px;
+  fill:var(--acid);
+  filter:drop-shadow(0 0 6px color-mix(in srgb, var(--acid) 80%, transparent));
+  transform:scale(var(--dot-scale));
+}
+
+.main-card{
+  position:absolute;
+  left:20px;
+  bottom:20px;
+  max-width:520px;
+}
+
+.brand-block{
+  display:flex;
+  align-items:center;
+  gap:12px;
+  padding:10px 12px;
+  border:1px solid var(--stroke);
+  border-radius:20px;
+  background:linear-gradient(180deg,rgba(20,20,22,.66),rgba(8,8,10,.66));
+  position:relative;
+  overflow:hidden;
+}
+
+.brand-block::after{
+  content:"";
+  position:absolute;
+  top:-20%;
+  left:var(--sweep-left);
+  width:40%;
+  height:140%;
+  background:linear-gradient(110deg,transparent,color-mix(in srgb, var(--acid) 24%, transparent),transparent);
+  opacity:var(--sweep-opacity);
+  transform:skewX(-18deg);
+}
+
+.logo-wrap{
+  width:60px;
+  height:60px;
+  display:grid;
+  place-items:center;
+  border-radius:10px;
+  background:#0c0c0e;
+  border:1px solid var(--stroke);
+  overflow:hidden;
+  position:relative;
+}
+
+.logo-wrap::before{
+  content:"";
+  position:absolute;
+  inset:-8px;
+  border-radius:16px;
+  background:radial-gradient(circle,color-mix(in srgb, var(--acid) 35%, transparent),transparent 62%);
+  filter:blur(10px);
+  opacity:var(--logo-glow);
+  pointer-events:none;
+  z-index:0;
+}
+
+.logo-wrap::after{
+  content:"";
+  position:absolute;
+  width:30px;
+  height:30px;
+  background:conic-gradient(
+    from var(--spin-angle),
+    transparent 0deg 40deg,
+    color-mix(in srgb, var(--acid) 18%, transparent) 40deg 88deg,
+    transparent 88deg 130deg,
+    color-mix(in srgb, var(--acid) 18%, transparent) 130deg 178deg,
+    transparent 178deg 220deg,
+    color-mix(in srgb, var(--acid) 18%, transparent) 220deg 268deg,
+    transparent 268deg 310deg,
+    color-mix(in srgb, var(--acid) 18%, transparent) 310deg 360deg
+  );
+  border-radius:50%;
+  mix-blend-mode:screen;
+  opacity:.45;
+  pointer-events:none;
+  z-index:2;
+}
+
+.logo{width:100%;height:100%;object-fit:cover;display:block;position:relative;z-index:1}
+.logo.logo--missing{opacity:.28}
+
+.logo-wrap--karen{
+  border-radius:50%;
+  filter:
+    drop-shadow(0 0 8px color-mix(in srgb, var(--acid) 85%, transparent))
+    drop-shadow(0 0 20px color-mix(in srgb, var(--acid) 45%, transparent))
+    drop-shadow(0 0 34px color-mix(in srgb, #ff3ef7 38%, transparent));
+}
+.logo-wrap--karen::before{
+  inset:-20px;
+  border-radius:50%;
+  filter:blur(18px);
+  opacity:min(1, calc(var(--logo-glow, .6) * 1.55));
+  background:radial-gradient(circle at 50% 50%,
+    color-mix(in srgb, var(--acid) 52%, transparent) 0%,
+    color-mix(in srgb, #ff3ef7 32%, transparent) 48%,
+    transparent 72%);
+}
+.logo-wrap--karen::after{
+  opacity:0;
+}
+.logo-wrap--karen .logo{
+  border-radius:50%;
+  animation:gearSpin 14s linear infinite;
+  will-change:transform;
+}
+
+.copy{display:flex;flex-direction:column;gap:2px}
+
+.name{
+  font-size:clamp(26px,2.6vw,40px);
+  font-weight:900;
+  letter-spacing:-.03em;
+  text-transform:uppercase;
+  color:var(--acid);
+  text-shadow:
+    0 0 6px color-mix(in srgb, var(--acid) 60%, transparent),
+    0 0 14px color-mix(in srgb, var(--acid) 35%, transparent);
+  animation:textPulse 3s ease-in-out infinite;
+}
+
+.eyebrow{
+  color:var(--acid-soft);
+  font-size:11px;
+  font-weight:800;
+  letter-spacing:.22em;
+  text-transform:uppercase;
+}
+
+.settings-wrap{
+  position:absolute;
+  bottom:20px;
+  right:20px;
+  width:424px;
+  pointer-events:auto;
+  font-family:Inter,Arial,Helvetica,sans-serif;
+  z-index:100;
+}
+
+/* [hidden] alone can lose to .settings-row { display:flex } in cascade; force hide conditionals */
+.settings-cond-hidden{
+  display:none!important;
+}
+
+.settings-toggle{
+  pointer-events:auto;
+  width:42px;
+  height:42px;
+  display:grid;
+  place-items:center;
+  margin-left:auto;
+  padding:0;
+  border-radius:999px;
+  border:1px solid var(--stroke);
+  background:var(--panel);
+  color:var(--text);
+  box-shadow:0 0 0 1px rgba(0,0,0,.3);
+}
+
+.settings-toggle svg{
+  width:18px;
+  height:18px;
+  fill:var(--acid);
+  filter:drop-shadow(0 0 8px color-mix(in srgb, var(--acid) 70%, transparent));
+  transform-origin:50% 50%;
+  will-change:transform;
+  transform:translateZ(0);
+  animation:gearSpin 22s linear infinite;
+}
+
+.settings-panel{
+  position:absolute;
+  right:0;
+  bottom:52px;
+  width:100%;
+  max-height:min(520px,calc(720px - 100px));
+  padding:10px;
+  border-radius:16px;
+  border:1px solid color-mix(in srgb, var(--stroke) 70%, transparent);
+  background:var(--panel);
+  display:none;
+  flex-direction:column;
+  gap:0;
+  overflow:hidden;
+  box-shadow:0 8px 28px rgba(0,0,0,.35);
+}
+
+.settings-wrap.is-open .settings-panel{display:flex}
+
+.settings-panel-scroll{
+  flex:1;
+  min-height:0;
+  overflow-y:auto;
+  overflow-x:hidden;
+  -webkit-overflow-scrolling:touch;
+  padding-right:2px;
+  margin-right:-2px;
+}
+
+.settings-panel-fixed{
+  flex-shrink:0;
+  padding-top:8px;
+  margin-top:6px;
+  border-top:1px solid color-mix(in srgb, var(--stroke) 40%, transparent);
+}
+
+.settings-section{
+  margin-bottom:8px;
+}
+
+.settings-section:last-child{margin-bottom:0}
+
+.settings-section--static{margin-bottom:10px}
+
+.settings-section-heading{
+  margin:0 0 8px;
+  font-size:10px;
+  font-weight:800;
+  letter-spacing:.16em;
+  text-transform:uppercase;
+  color:color-mix(in srgb, var(--acid-soft) 82%, transparent);
+}
+
+.settings-section-toggle{
+  width:100%;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:8px;
+  margin:0 0 6px;
+  padding:6px 2px;
+  border:0;
+  border-radius:8px;
+  background:transparent;
+  color:var(--text);
+  font-family:inherit;
+  font-size:11px;
+  font-weight:800;
+  letter-spacing:.12em;
+  text-transform:uppercase;
+  text-align:left;
+  cursor:pointer;
+  color:color-mix(in srgb, var(--acid-soft) 90%, transparent);
+}
+
+.settings-section-toggle:hover{
+  color:var(--acid-soft);
+  background:rgba(255,255,255,.04);
+}
+
+.settings-section-toggle::after{
+  content:"";
+  width:6px;
+  height:6px;
+  border-right:2px solid var(--acid-soft);
+  border-bottom:2px solid var(--acid-soft);
+  transform:rotate(-135deg);
+  flex-shrink:0;
+  opacity:.75;
+}
+
+.settings-section--collapsed .settings-section-toggle::after{
+  transform:rotate(45deg);
+}
+
+.settings-section--collapsible.settings-section--collapsed .settings-section-body{
+  display:none;
+}
+
+.settings-section-body{
+  padding-bottom:2px;
+}
+
+.settings-fields-2col{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:8px 10px;
+}
+
+.settings-field-span-2{
+  grid-column:1 / -1;
+}
+
+.settings-row{
+  display:flex;
+  flex-direction:column;
+  align-items:stretch;
+  gap:4px;
+  margin-bottom:8px;
+}
+
+.settings-fields-2col .settings-row{
+  margin-bottom:0;
+}
+
+.settings-section-body > .settings-row:last-child{
+  margin-bottom:0;
+}
+
+.settings-row label{
+  font-size:10px;
+  font-weight:700;
+  letter-spacing:.12em;
+  text-transform:uppercase;
+  color:color-mix(in srgb, var(--acid-soft) 72%, transparent);
+}
+
+.settings-row input,
+.settings-row select{
+  width:100%;
+  min-width:0;
+  height:32px;
+  border-radius:9px;
+  border:1px solid rgba(255,255,255,.14);
+  background:rgba(12,12,14,.72);
+  color:var(--text);
+  padding:0 10px;
+  font-size:12px;
+  font-weight:600;
+  outline:none;
+  transition:border-color .12s ease, box-shadow .12s ease;
+}
+
+.field-with-paste{
+  position:relative;
+  display:block;
+}
+.field-with-paste > input[type="text"]{
+  width:100%;
+  padding-right:42px;
+}
+.settings-paste-btn{
+  position:absolute !important;
+  right:6px !important;
+  top:50% !important;
+  transform:translateY(-50%) !important;
+  width:28px !important;
+  height:28px !important;
+  padding:0;
+  border-radius:9px;
+  display:grid;
+  place-items:center;
+  opacity:0;
+  pointer-events:none;
+  transition:opacity .12s ease;
+}
+.field-with-paste:hover .settings-paste-btn,
+.field-with-paste:focus-within .settings-paste-btn{
+  opacity:1;
+  pointer-events:auto;
+}
+.settings-paste-btn svg{
+  width:16px;
+  height:16px;
+  fill:currentColor;
+  opacity:.9;
+}
+.settings-paste-btn:hover{
+  background: rgba(255,255,255,.06);
+}
+.settings-paste-btn:focus-visible{
+  outline:none;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--acid) 18%, transparent);
+}
+
+.settings-row input:hover,
+.settings-row select:hover{
+  border-color:color-mix(in srgb, var(--stroke) 45%, rgba(255,255,255,.12));
+}
+
+.settings-row input:focus-visible,
+.settings-row select:focus-visible{
+  border-color:color-mix(in srgb, var(--acid) 55%, transparent);
+  box-shadow:0 0 0 2px color-mix(in srgb, var(--acid) 22%, transparent);
+}
+
+.settings-select-hidden{
+  position:absolute;
+  width:1px;
+  height:1px;
+  padding:0;
+  margin:-1px;
+  overflow:hidden;
+  clip:rect(0,0,0,0);
+  white-space:nowrap;
+  border:0;
+  opacity:0;
+  pointer-events:none;
+}
+
+.settings-row:has(> .settings-select-hidden){
+  position:relative;
+}
+
+.settings-sr-only{
+  position:absolute;
+  width:1px;
+  height:1px;
+  padding:0;
+  margin:-1px;
+  overflow:hidden;
+  clip:rect(0,0,0,0);
+  white-space:nowrap;
+  border:0;
+}
+
+.settings-inline-label{
+  display:block;
+  font-size:10px;
+  font-weight:700;
+  letter-spacing:.12em;
+  text-transform:uppercase;
+  color:color-mix(in srgb, var(--acid-soft) 72%, transparent);
+  margin-bottom:4px;
+}
+
+.topright-segment-wrap,
+.theme-segment-wrap,
+.dose-mode-segment-wrap{
+  display:flex;
+  flex-wrap:wrap;
+  gap:5px;
+}
+
+.dose-mode-segment-wrap .dose-mode-segment{
+  flex:1;
+  min-width:calc(50% - 3px);
+}
+
+.topright-segment,
+.theme-segment,
+.dose-mode-segment{
+  flex:1;
+  min-width:calc(33.333% - 4px);
+  height:30px;
+  padding:0 6px;
+  border-radius:999px;
+  border:1px solid rgba(255,255,255,.16);
+  background:rgba(12,12,14,.55);
+  color:color-mix(in srgb, var(--text) 88%, transparent);
+  font-family:inherit;
+  font-size:10px;
+  font-weight:800;
+  letter-spacing:.06em;
+  text-transform:none;
+  cursor:pointer;
+  outline:none;
+  transition:border-color .12s ease, background .12s ease, color .12s ease;
+}
+
+.topright-segment:hover,
+.theme-segment:hover,
+.dose-mode-segment:hover{
+  border-color:color-mix(in srgb, var(--stroke) 50%, transparent);
+  color:var(--text);
+}
+
+.topright-segment:focus-visible,
+.theme-segment:focus-visible,
+.dose-mode-segment:focus-visible{
+  box-shadow:0 0 0 2px color-mix(in srgb, var(--acid) 25%, transparent);
+}
+
+.topright-segment.is-active,
+.theme-segment.is-active,
+.dose-mode-segment.is-active{
+  border-color:var(--acid);
+  background:color-mix(in srgb, var(--acid) 14%, rgba(12,12,14,.9));
+  color:var(--acid);
+}
+
+.theme-segment[data-value="acid"]{ --theme-accent:#a3ff2e; }
+.theme-segment[data-value="corporate"]{ --theme-accent:#4fd1ff; }
+.theme-segment[data-value="neon-raver"]{ --theme-accent:#ffdd1a; }
+.theme-segment[data-value="magenta"]{ --theme-accent:#ff3ef7; }
+.theme-segment[data-value="blackout"]{ --theme-accent:#ececec; }
+.theme-segment[data-value="custom"]{ --theme-accent:hsl(var(--hue-1, 30), 92%, 58%); }
+.theme-segment[data-value="solid"]{ --theme-accent:hsl(var(--hue-solid, 200), 92%, 58%); }
+
+#hue-swatch-solid{ background:hsl(var(--hue-solid,200),95%,58%); }
+
+.theme-segment[data-value]{
+  border-color:color-mix(in srgb, var(--theme-accent) 48%, rgba(255,255,255,.12));
+  background:color-mix(in srgb, var(--theme-accent) 10%, rgba(12,12,14,.58));
+  color:color-mix(in srgb, var(--theme-accent) 78%, var(--text));
+}
+
+.theme-segment[data-value]:hover{
+  border-color:color-mix(in srgb, var(--theme-accent) 68%, transparent);
+  color:var(--theme-accent);
+}
+
+.theme-segment[data-value]:focus-visible{
+  box-shadow:0 0 0 2px color-mix(in srgb, var(--theme-accent) 32%, transparent);
+}
+
+.theme-segment[data-value].is-active{
+  border-color:var(--theme-accent);
+  background:color-mix(in srgb, var(--theme-accent) 20%, rgba(12,12,14,.93));
+  color:var(--theme-accent);
+}
+
+/* Neon pill: same animated gradient stroke as body.neon-raver controls */
+.theme-segment[data-value="neon-raver"]{
+  position:relative;
+  --stroke-w:1px;
+  border-color:transparent;
+  background:rgba(12,12,14,.62);
+  color:color-mix(in srgb, #ffdd1a 78%, var(--text));
+}
+
+.theme-segment[data-value="neon-raver"]::before{
+  content:"";
+  position:absolute;
+  inset:0;
+  padding:var(--stroke-w,1px);
+  border-radius:inherit;
+  background:linear-gradient(90deg,#ffdd1a,#41f6ff,#c86bff,#ff3ef7,#ffdd1a);
+  background-size:200% 100%;
+  animation:strokeMove 10s linear infinite;
+  pointer-events:none;
+  mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite:xor;
+  mask-composite:exclude;
+  opacity:.9;
+}
+
+.theme-segment[data-value="neon-raver"]:hover{
+  border-color:transparent;
+  color:#ffdd1a;
+  background:rgba(12,12,14,.72);
+}
+
+.theme-segment[data-value="neon-raver"]:focus-visible{
+  box-shadow:0 0 0 2px color-mix(in srgb, #ffdd1a 32%, transparent);
+}
+
+.theme-segment[data-value="neon-raver"].is-active{
+  border-color:transparent;
+  color:#ffdd1a;
+  background:color-mix(in srgb, #ffdd1a 16%, rgba(12,12,14,.93));
+}
+
+.hue-slider-wrap{
+  height:34px;
+  border-radius:10px;
+  padding:3px;
+  background:linear-gradient(90deg,
+    hsl(0,100%,50%) 0%,
+    hsl(60,100%,48%) 16.66%,
+    hsl(120,100%,45%) 33.33%,
+    hsl(180,100%,44%) 50%,
+    hsl(240,100%,55%) 66.66%,
+    hsl(300,100%,52%) 83.33%,
+    hsl(360,100%,50%) 100%);
+  box-shadow:inset 0 0 0 1px rgba(0,0,0,.45);
+}
+
+.hue-slider-wrap input[type="range"]{
+  width:100%;
+  height:26px;
+  margin:0;
+  padding:0;
+  border:0;
+  border-radius:8px;
+  background:transparent;
+  -webkit-appearance:none;
+  appearance:none;
+  cursor:pointer;
+  accent-color:var(--acid);
+}
+
+.hue-slider-wrap input[type="range"]::-webkit-slider-thumb{
+  -webkit-appearance:none;
+  appearance:none;
+  width:14px;
+  height:26px;
+  border-radius:6px;
+  border:2px solid rgba(255,255,255,.85);
+  background:rgba(20,20,22,.92);
+  box-shadow:0 0 0 1px rgba(0,0,0,.5);
+}
+
+.hue-slider-wrap input[type="range"]::-moz-range-thumb{
+  width:14px;
+  height:26px;
+  border-radius:6px;
+  border:2px solid rgba(255,255,255,.85);
+  background:rgba(20,20,22,.92);
+  box-shadow:0 0 0 1px rgba(0,0,0,.5);
+}
+
+/* Four-hue custom gradient sliders */
+.custom-hues-grid{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:6px 10px;
+}
+
+.custom-hue-row{
+  display:flex;
+  flex-direction:column;
+  gap:3px;
+}
+
+.custom-hue-row label{
+  font-size:10px;
+  font-weight:700;
+  letter-spacing:.12em;
+  text-transform:uppercase;
+  color:color-mix(in srgb, var(--acid-soft) 72%, transparent);
+  display:flex;
+  align-items:center;
+  gap:6px;
+}
+
+.custom-hue-swatch{
+  display:inline-block;
+  width:10px;
+  height:10px;
+  border-radius:50%;
+  flex-shrink:0;
+}
+
+#hue-swatch-1{ background:hsl(var(--hue-1,30),95%,58%); }
+#hue-swatch-2{ background:hsl(var(--hue-2,170),95%,58%); }
+#hue-swatch-3{ background:hsl(var(--hue-3,280),95%,58%); }
+#hue-swatch-4{ background:hsl(var(--hue-4,340),95%,58%); }
+
+.settings-footer{
+  margin-top:0;
+  display:flex;
+  gap:8px;
+  flex-wrap:wrap;
+}
+
+.settings-btn{
+  height:32px;
+  flex:1;
+  min-width:calc(50% - 4px);
+  border-radius:9px;
+  border:1px solid rgba(255,255,255,.16);
+  background:rgba(12,12,14,.6);
+  color:var(--text);
+  font-size:11px;
+  font-weight:800;
+  letter-spacing:.08em;
+  text-transform:uppercase;
+  cursor:pointer;
+  outline:none;
+  transition:border-color .12s ease, box-shadow .12s ease;
+}
+
+/* Override .settings-btn sizing for inline paste icon buttons */
+.settings-btn.settings-paste-btn{
+  position:absolute !important;
+  flex:0 !important;
+  min-width:28px !important;
+  width:28px !important;
+  height:28px !important;
+  padding:0 !important;
+  letter-spacing:0 !important;
+  text-transform:none !important;
+}
+
+.settings-btn:hover{
+  border-color:color-mix(in srgb, var(--stroke) 45%, transparent);
+}
+
+.settings-btn:focus-visible{
+  box-shadow:0 0 0 2px color-mix(in srgb, var(--acid) 22%, transparent);
+}
+
+.error-pill{
+  position:absolute;
+  left:20px;
+  right:20px;
+  bottom:92px;
+  display:none;
+  align-items:center;
+  min-height:40px;
+  padding:10px 14px;
+  border-radius:14px;
+  border:1px solid rgba(255,120,120,.35);
+  background:rgba(28,8,8,.88);
+  color:#ffb3b3;
+  font-size:12px;
+  font-weight:700;
+  letter-spacing:.04em;
+}
+
+.error-pill.is-visible{display:flex}
+
+.error-pill[data-notif-type="success"]{
+  border-color:rgba(120,255,120,.35);
+  background:rgba(8,28,8,.88);
+  color:#b3ffb3;
+}
+
+.error-pill[data-notif-type="info"]{
+  border-color:rgba(120,180,255,.35);
+  background:rgba(8,14,28,.88);
+  color:#b3d4ff;
+}
+
+.meeting-presets{
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  gap:8px;
+  margin:0;
+  padding:10px 10px 4px;
+  border-radius:12px;
+  background:rgba(0,0,0,.22);
+  border:1px solid color-mix(in srgb, var(--stroke) 35%, transparent);
+}
+
+.meeting-presets-label{
+  flex:1 1 100%;
+  font-size:9px;
+  font-weight:800;
+  letter-spacing:.16em;
+  text-transform:uppercase;
+  color:color-mix(in srgb, var(--acid-soft) 75%, transparent);
+  white-space:nowrap;
+}
+
+.preset-btn{
+  height:30px;
+  padding:0 12px;
+  border-radius:999px;
+  border:1px solid rgba(255,255,255,.14);
+  background:rgba(14,14,16,.55);
+  color:var(--text);
+  font-size:11px;
+  font-weight:800;
+  letter-spacing:.06em;
+  text-transform:none;
+  cursor:pointer;
+  font-family:inherit;
+  outline:none;
+}
+
+.preset-btn:hover{
+  border-color:color-mix(in srgb, var(--stroke) 50%, transparent);
+}
+
+.preset-btn:focus-visible{
+  box-shadow:0 0 0 2px color-mix(in srgb, var(--acid) 22%, transparent);
+}
+
+.preset-btn.is-active{
+  border-color:var(--acid);
+  color:var(--acid);
+}
+
+@keyframes contentPop{
+  0%{opacity:0;transform:translateY(5px) scale(.97)}
+  60%{opacity:1;transform:translateY(-1px) scale(1.005)}
+  100%{opacity:1;transform:translateY(0) scale(1)}
+}
+
+@keyframes paneEnter{
+  0%{opacity:0;transform:translateY(8px) scale(.96)}
+  100%{opacity:1;transform:translateY(0) scale(1)}
+}
+
+.anim-pop{
+  animation:contentPop .28s cubic-bezier(.22,.68,0,1.2) both;
+}
+
+.anim-pane-enter{
+  animation:paneEnter .24s cubic-bezier(.22,.68,0,1.1) both;
+}
+
+.name,.eyebrow,.logo-wrap{
+  transition:opacity .2s ease, transform .2s ease;
+}
+
+.brand-block.is-transitioning .name,
+.brand-block.is-transitioning .eyebrow,
+.brand-block.is-transitioning .logo-wrap{
+  opacity:0;
+  transform:translateY(4px);
+}
+
+@keyframes scanDrift{from{transform:translateY(0)}to{transform:translateY(8px)}}
+@keyframes textPulse{
+  0%{text-shadow:0 0 4px color-mix(in srgb, var(--acid) 40%, transparent)}
+  50%{text-shadow:0 0 14px color-mix(in srgb, var(--acid) 90%, transparent)}
+  100%{text-shadow:0 0 4px color-mix(in srgb, var(--acid) 40%, transparent)}
+}
+
+@keyframes gearSpin{
+  from{transform:rotate(0deg)}
+  to{transform:rotate(360deg)}
+}
+
+@keyframes strokeMove{
+  0%{background-position:0% 50%}
+  100%{background-position:200% 50%}
+}
+
+@keyframes seamlessTextGradient{
+  0%{background-position:0% 50%}
+  100%{background-position:100% 50%}
+}
+
+@media (prefers-reduced-motion: reduce){
+  .settings-toggle svg{animation:none}
+  body.acid .name,
+  body.acid .eyebrow,
+  body.acid #website,
+  body.acid #passcode-text,
+  body.corporate .name,
+  body.corporate .eyebrow,
+  body.corporate #website,
+  body.corporate #passcode-text,
+  body.neon-raver .name,
+  body.neon-raver .eyebrow,
+  body.neon-raver #website,
+  body.neon-raver #passcode-text,
+  body.magenta .name,
+  body.magenta .eyebrow,
+  body.magenta #website,
+  body.magenta #passcode-text,
+  body.blackout .name,
+  body.blackout .eyebrow,
+  body.blackout #website,
+  body.blackout #passcode-text,
+  body.custom .name,
+  body.custom .eyebrow,
+  body.custom #website,
+  body.custom #passcode-text{animation:none}
+  body.neon-raver .pill::before,
+  body.neon-raver .brand-block::before,
+  body.neon-raver .logo-wrap::before,
+  body.neon-raver .settings-toggle::before,
+  body.neon-raver .settings-panel::before,
+  body.neon-raver .settings-row input::before,
+  body.neon-raver .settings-row select::before,
+  body.neon-raver .settings-btn::before,
+  body.neon-raver .topright-segment::before,
+  body.neon-raver .dose-mode-segment::before,
+  .theme-segment[data-value="neon-raver"]::before,
+  body.custom .pill::before,
+  body.custom .brand-block::before,
+  body.custom .logo-wrap::before,
+  body.custom .settings-toggle::before,
+  body.custom .settings-panel::before,
+  body.custom .settings-row input::before,
+  body.custom .settings-row select::before,
+  body.custom .settings-btn::before,
+  body.custom .topright-segment::before,
+  body.custom .dose-mode-segment::before{animation:none}
+  .logo-wrap--karen .logo{animation:none}
+}
+</style>
+</head>
+<body class="acid">
+<div class="overlay">
+  <div class="pill corner-pill">
+    <svg viewBox="0 0 12 12" aria-hidden="true"><circle cx="6" cy="6" r="4"/></svg>
+    <span id="website"></span>
+  </div>
+
+  <div class="top-right-slot" id="top-right-slot">
+    <div id="mode-passcode-timer" class="top-right-pane">
+      <div class="pill passcode-pill" id="passcode">
+        <span id="passcode-text"></span>
+      </div>
+    </div>
+    <div id="mode-meeting-id" class="meeting-id-cluster top-right-pane is-hidden">
+      <span class="meeting-id-label">MEETING</span>
+      <div class="pill meeting-id-pill">
+        <span id="meeting-id-text"></span>
+      </div>
+    </div>
+  </div>
+
+  <div class="main-card">
+    <section class="brand-block">
+      <div class="logo-wrap">
+        <img class="logo" id="logo" alt="logo" onerror="this.style.opacity='0.25';this.title='Logo not found: '+this.src;" onload="this.style.opacity=''" />
+      </div>
+      <div class="copy">
+        <div class="name" id="title"></div>
+        <div class="eyebrow" id="subtitle"></div>
+      </div>
+    </section>
+  </div>
+
+  <div class="settings-wrap" id="settings-wrap">
+    <button class="settings-toggle" id="settings-toggle" type="button" aria-label="Open settings" title="Settings">
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M19.14 12.94c.04-.31.06-.63.06-.94s-.02-.63-.06-.94l2.03-1.58a.5.5 0 0 0 .12-.64l-1.92-3.32a.5.5 0 0 0-.6-.22l-2.39.96a7.06 7.06 0 0 0-1.63-.94l-.36-2.54A.5.5 0 0 0 13.9 1h-3.8a.5.5 0 0 0-.49.42l-.36 2.54c-.58.23-1.12.54-1.63.94l-2.39-.96a.5.5 0 0 0-.6.22L2.71 7.48a.5.5 0 0 0 .12.64l2.03 1.58c-.04.31-.06.63-.06.94s.02.63.06.94L2.83 14.52a.5.5 0 0 0-.12.64l1.92 3.32c.13.23.4.32.65.22l2.39-.96c.5.4 1.05.71 1.63.94l.36 2.54c.04.24.25.42.49.42h3.8c.24 0 .45-.18.49-.42l.36-2.54c.58-.23 1.12-.54 1.63-.94l2.39.96c.25.1.52.01.65-.22l1.92-3.32a.5.5 0 0 0-.12-.64l-2.03-1.58ZM12 15.5A3.5 3.5 0 1 1 12 8a3.5 3.5 0 0 1 0 7.5Z"/>
+      </svg>
+    </button>
+    <div class="settings-panel" id="settings-panel">
+      <div class="settings-panel-scroll">
+        <section class="settings-section settings-section--collapsible settings-section--collapsed" aria-labelledby="section-appearance-label">
+          <button type="button" class="settings-section-toggle" id="section-appearance-label" aria-expanded="false" aria-controls="section-appearance-body">Appearance</button>
+          <div class="settings-section-body" id="section-appearance-body">
+            <div class="settings-row">
+              <label class="settings-sr-only" for="set-theme">Theme</label>
+              <select id="set-theme" class="settings-select-hidden" tabindex="-1" aria-hidden="true">
+                <option value="acid">acid</option>
+                <option value="corporate">corporate</option>
+                <option value="neon-raver">neon-raver</option>
+                <option value="magenta">magenta</option>
+                <option value="blackout">blackout</option>
+                <option value="custom">custom (hue)</option>
+                <option value="solid">solid (hue)</option>
+              </select>
+              <span class="settings-inline-label" id="theme-segments-label">Theme</span>
+              <div class="theme-segment-wrap" role="group" aria-labelledby="theme-segments-label">
+                <button type="button" class="theme-segment" data-value="acid" title="acid">Acid</button>
+                <button type="button" class="theme-segment" data-value="corporate" title="corporate">Corporate</button>
+                <button type="button" class="theme-segment" data-value="neon-raver" title="neon-raver">Neon</button>
+                <button type="button" class="theme-segment" data-value="magenta" title="magenta">Magenta</button>
+                <button type="button" class="theme-segment" data-value="blackout" title="blackout">Blackout</button>
+                <button type="button" class="theme-segment" data-value="custom" title="custom (hue)">Custom</button>
+                <button type="button" class="theme-segment" data-value="solid" title="solid (hue)">Solid</button>
+              </div>
+            </div>
+            <div class="settings-row settings-row-hue" id="settings-row-hue-solid" hidden>
+              <span class="settings-inline-label">Colour</span>
+              <div class="custom-hue-row">
+                <label for="set-hue-solid"><span class="custom-hue-swatch" id="hue-swatch-solid"></span>Hue</label>
+                <div class="hue-slider-wrap">
+                  <input id="set-hue-solid" type="range" min="0" max="360" value="200" step="1" />
+                </div>
+              </div>
+            </div>
+            <div class="settings-row settings-row-hue" id="settings-row-hue" hidden>
+              <span class="settings-inline-label">Gradient colours</span>
+              <div class="custom-hues-grid">
+                <div class="custom-hue-row">
+                  <label for="set-hue-1"><span class="custom-hue-swatch" id="hue-swatch-1"></span>Colour 1</label>
+                  <div class="hue-slider-wrap">
+                    <input id="set-hue-1" type="range" min="0" max="360" value="30" step="1" />
+                  </div>
+                </div>
+                <div class="custom-hue-row">
+                  <label for="set-hue-2"><span class="custom-hue-swatch" id="hue-swatch-2"></span>Colour 2</label>
+                  <div class="hue-slider-wrap">
+                    <input id="set-hue-2" type="range" min="0" max="360" value="170" step="1" />
+                  </div>
+                </div>
+                <div class="custom-hue-row">
+                  <label for="set-hue-3"><span class="custom-hue-swatch" id="hue-swatch-3"></span>Colour 3</label>
+                  <div class="hue-slider-wrap">
+                    <input id="set-hue-3" type="range" min="0" max="360" value="280" step="1" />
+                  </div>
+                </div>
+                <div class="custom-hue-row">
+                  <label for="set-hue-4"><span class="custom-hue-swatch" id="hue-swatch-4"></span>Colour 4</label>
+                  <div class="hue-slider-wrap">
+                    <input id="set-hue-4" type="range" min="0" max="360" value="340" step="1" />
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="settings-section settings-section--collapsible" aria-labelledby="section-content-label">
+          <button type="button" class="settings-section-toggle" id="section-content-label" aria-expanded="true" aria-controls="section-content-body">Content</button>
+          <div class="settings-section-body" id="section-content-body">
+            <div class="settings-fields-2col">
+              <div class="settings-row settings-field-span-2">
+                <label for="set-website">Website</label>
+                <div class="field-with-paste">
+                  <input id="set-website" type="text" />
+                  <button type="button" class="settings-btn settings-paste-btn" data-paste-for="set-website" title="Paste via prompt" aria-label="Paste website">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 4h-1.18A3 3 0 0 0 12 2a3 3 0 0 0-2.82 2H8a2 2 0 0 0-2 2v2h2V6h2.18A3 3 0 0 0 12 8a3 3 0 0 0 1.82-2H16v14H8v-2H6v2a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2Zm-4 2a1 1 0 1 1 0-2 1 1 0 0 1 0 2ZM4 10h8v2H4v-2Zm0 4h12v2H4v-2Z"/></svg>
+                  </button>
+                </div>
+              </div>
+              <div class="settings-row settings-field-span-2">
+                <label for="set-title">Title</label>
+                <div class="field-with-paste">
+                  <input id="set-title" type="text" />
+                  <button type="button" class="settings-btn settings-paste-btn" data-paste-for="set-title" title="Paste via prompt" aria-label="Paste title">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 4h-1.18A3 3 0 0 0 12 2a3 3 0 0 0-2.82 2H8a2 2 0 0 0-2 2v2h2V6h2.18A3 3 0 0 0 12 8a3 3 0 0 0 1.82-2H16v14H8v-2H6v2a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2Zm-4 2a1 1 0 1 1 0-2 1 1 0 0 1 0 2ZM4 10h8v2H4v-2Zm0 4h12v2H4v-2Z"/></svg>
+                  </button>
+                </div>
+              </div>
+              <div class="settings-row settings-field-span-2">
+                <label for="set-subtitle">Subtitle</label>
+                <div class="field-with-paste">
+                  <input id="set-subtitle" type="text" />
+                  <button type="button" class="settings-btn settings-paste-btn" data-paste-for="set-subtitle" title="Paste via prompt" aria-label="Paste subtitle">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 4h-1.18A3 3 0 0 0 12 2a3 3 0 0 0-2.82 2H8a2 2 0 0 0-2 2v2h2V6h2.18A3 3 0 0 0 12 8a3 3 0 0 0 1.82-2H16v14H8v-2H6v2a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2Zm-4 2a1 1 0 1 1 0-2 1 1 0 0 1 0 2ZM4 10h8v2H4v-2Zm0 4h12v2H4v-2Z"/></svg>
+                  </button>
+                </div>
+              </div>
+              <div class="settings-row settings-field-span-2">
+                <label for="set-logo">Logo</label>
+                <div class="field-with-paste">
+                  <input id="set-logo" type="text" placeholder="karen.png (same folder as HTML for OBS)" />
+                  <button type="button" class="settings-btn settings-paste-btn" data-paste-for="set-logo" title="Paste via prompt" aria-label="Paste logo path">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 4h-1.18A3 3 0 0 0 12 2a3 3 0 0 0-2.82 2H8a2 2 0 0 0-2 2v2h2V6h2.18A3 3 0 0 0 12 8a3 3 0 0 0 1.82-2H16v14H8v-2H6v2a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2Zm-4 2a1 1 0 1 1 0-2 1 1 0 0 1 0 2ZM4 10h8v2H4v-2Zm0 4h12v2H4v-2Z"/></svg>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="settings-section settings-section--collapsible" aria-labelledby="section-topright-label">
+          <button type="button" class="settings-section-toggle" id="section-topright-label" aria-expanded="true" aria-controls="section-topright-body">Top right / status</button>
+          <div class="settings-section-body" id="section-topright-body">
+            <div class="settings-row">
+              <label class="settings-sr-only" for="set-topright">Top right mode</label>
+              <select id="set-topright" class="settings-select-hidden" tabindex="-1" aria-hidden="true">
+                <option value="passcode">passcode</option>
+                <option value="meeting-timer">meeting timer</option>
+                <option value="dose">dose mode</option>
+                <option value="clock">clock</option>
+                <option value="custom-text">custom text</option>
+                <option value="meeting-id">meeting id</option>
+              </select>
+              <span class="settings-inline-label" id="topright-segments-label">Mode</span>
+              <div class="topright-segment-wrap" role="group" aria-labelledby="topright-segments-label">
+                <button type="button" class="topright-segment" data-value="passcode" title="Passcode">Passcode</button>
+                <button type="button" class="topright-segment" data-value="meeting-timer" title="Meeting timer">Timer</button>
+                <button type="button" class="topright-segment" data-value="dose" title="Dose mode">Dose</button>
+                <button type="button" class="topright-segment" data-value="clock" title="Clock">Clock</button>
+                <button type="button" class="topright-segment" data-value="custom-text" title="Custom text">Text</button>
+                <button type="button" class="topright-segment" data-value="meeting-id" title="Meeting ID">ID</button>
+              </div>
+            </div>
+            <div class="settings-row" id="cond-row-passcode" hidden>
+              <label for="set-passcode">Passcode</label>
+              <div class="field-with-paste">
+                <input id="set-passcode" type="text" />
+                <button type="button" class="settings-btn settings-paste-btn" data-paste-for="set-passcode" title="Paste via prompt" aria-label="Paste passcode">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 4h-1.18A3 3 0 0 0 12 2a3 3 0 0 0-2.82 2H8a2 2 0 0 0-2 2v2h2V6h2.18A3 3 0 0 0 12 8a3 3 0 0 0 1.82-2H16v14H8v-2H6v2a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2Zm-4 2a1 1 0 1 1 0-2 1 1 0 0 1 0 2ZM4 10h8v2H4v-2Zm0 4h12v2H4v-2Z"/></svg>
+                </button>
+              </div>
+            </div>
+            
+            <div class="settings-row" id="cond-row-meeting-id" hidden>
+              <label for="set-meeting-id">Meeting ID</label>
+              <div class="field-with-paste">
+                <input id="set-meeting-id" type="text" placeholder="e.g. 33308913334" />
+                <button type="button" class="settings-btn settings-paste-btn" data-paste-for="set-meeting-id" title="Paste via prompt" aria-label="Paste meeting id">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 4h-1.18A3 3 0 0 0 12 2a3 3 0 0 0-2.82 2H8a2 2 0 0 0-2 2v2h2V6h2.18A3 3 0 0 0 12 8a3 3 0 0 0 1.82-2H16v14H8v-2H6v2a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2Zm-4 2a1 1 0 1 1 0-2 1 1 0 0 1 0 2ZM4 10h8v2H4v-2Zm0 4h12v2H4v-2Z"/></svg>
+                </button>
+              </div>
+            </div>
+            <div class="settings-row" id="cond-row-custom-text" hidden>
+              <label for="set-custom-text">Custom text</label>
+              <div class="field-with-paste">
+                <input id="set-custom-text" type="text" placeholder="Shown in the top-right pill" />
+                <button type="button" class="settings-btn settings-paste-btn" data-paste-for="set-custom-text" title="Paste via prompt" aria-label="Paste custom text">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 4h-1.18A3 3 0 0 0 12 2a3 3 0 0 0-2.82 2H8a2 2 0 0 0-2 2v2h2V6h2.18A3 3 0 0 0 12 8a3 3 0 0 0 1.82-2H16v14H8v-2H6v2a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2Zm-4 2a1 1 0 1 1 0-2 1 1 0 0 1 0 2ZM4 10h8v2H4v-2Zm0 4h12v2H4v-2Z"/></svg>
+                </button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="settings-section settings-section--collapsible settings-section--collapsed" aria-labelledby="section-timers-label">
+          <button type="button" class="settings-section-toggle" id="section-timers-label" aria-expanded="false" aria-controls="section-timers-body">Timers</button>
+          <div class="settings-section-body" id="section-timers-body">
+            <div class="settings-row" id="cond-row-timer-start" hidden>
+              <label for="set-timer-start">Timer start</label>
+              <input id="set-timer-start" type="datetime-local" />
+            </div>
+            <div class="settings-row" id="cond-row-dose-timer" hidden>
+              <label class="settings-sr-only" for="set-dose-timer-mode">Dose timer</label>
+              <select id="set-dose-timer-mode" class="settings-select-hidden" tabindex="-1" aria-hidden="true">
+                <option value="up">count up from 0</option>
+                <option value="down">count down from 60 min</option>
+              </select>
+              <span class="settings-inline-label" id="dose-mode-segments-label">Dose timer</span>
+              <div class="dose-mode-segment-wrap" role="group" aria-labelledby="dose-mode-segments-label">
+                <button type="button" class="dose-mode-segment" data-value="up" title="Count up from 0">Count up</button>
+                <button type="button" class="dose-mode-segment" data-value="down" title="Count down from 60 min">Count down</button>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <div class="settings-panel-fixed">
+        <section class="settings-section settings-section--static">
+          <h3 class="settings-section-heading">Actions</h3>
+          <div class="settings-footer">
+            <button class="settings-btn" id="settings-timer-reset" type="button" title="Only affects meeting timer">Timer reset</button>
+            <button class="settings-btn" id="settings-dose-reset" type="button" title="Restart dose timer (up from 0 or 60 min countdown)">Dose reset</button>
+            <button class="settings-btn" id="settings-reset" type="button">Reset</button>
+            <button class="settings-btn" id="settings-hide" type="button">Hide</button>
+          </div>
+        </section>
+        <section class="settings-section settings-section--static settings-section--presets">
+          <div class="meeting-presets" id="meeting-presets" role="toolbar" aria-label="Meeting presets">
+            <span class="meeting-presets-label">Meeting presets</span>
+            <button type="button" class="preset-btn" data-preset="ballroom">Ballroom</button>
+            <button type="button" class="preset-btn" data-preset="prime">PЯIMΞ</button>
+            <button type="button" class="preset-btn" data-preset="vip">VIP</button>
+            <button type="button" class="preset-btn" data-preset="karen" title="The Financial Report">Karen</button>
+            <button type="button" class="preset-btn" data-preset="custom_1776844733964">hauzbeats</button>
+            <button type="button" class="preset-btn" data-preset="custom_1777603298835">getlitter</button>
+            <button type="button" class="preset-btn" data-preset="custom_1778118113661">slamazon</button>
+            <button type="button" class="preset-btn" data-preset="custom_1778514021380" title="the Ballroom">Ballroom</button>
+          </div>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <div class="error-pill" id="error-pill" role="status" aria-live="polite"></div>
+</div>
+
+<script>
+const CONFIG = {
+  passcode: 'DJ Karen from finance',
+  website: 'soundcloud.com/djkarenfromfinance',
+  title: 'The Financial Report',
+  subtitle: 'Monthly Regulated Basslines.',
+  logo: 'karen.png',
+  theme: 'corporate', // acid | corporate | neon-raver | blackout | magenta | custom | solid
+  hue1: 30,   // 0–360, four gradient colour stops for custom theme
+  hue2: 170,
+  hue3: 280,
+  hue4: 340,
+  hueSolid: 200, // 0–360, single hue for solid theme
+  topRightMode: 'meeting-id', // passcode | in-the-mix | meeting-timer | dose | meeting-id | clock | custom-text
+  doseTimerMode: 'up', // count up from 0 | count down 60 min (when top right = dose)
+  meetingId: '33308913334',
+  customText: ''
+};
+
+const BUNDLED_LOGOS = [
+  { name: 'Karen', path: 'karen.png' },
+  { name: 'Ballroom', path: 'Ballroom.png' },
+  { name: 'Ballroom 3D', path: 'ballroom_3d.gif' },
+  { name: 'Ballroom 3D pink', path: 'ballroom_3d-pink.gif' },
+  { name: 'PRIME', path: 'prime.gif' },
+  { name: 'VIP', path: 'vip.gif' },
+  { name: 'HAUZ', path: 'HAUZ_SPIN.gif' },
+  { name: 'getlitter', path: 'getlitter.png' },
+  { name: 'staylit', path: 'staylit.png' },
+  { name: 'IF YOU STAY LIT', path: 'IF_YOU_STAY_LIT.gif' },
+  { name: 'MXXX', path: 'MXXX.png' },
+  { name: 'nuke', path: 'nuke.png' },
+  { name: 'CUM_BUCKET', path: 'CUM_BUCKET.gif' }
+];
+
+/** Preset fields merged over current config (passcode, topRightMode, meetingId preserved unless set). */
+const MEETING_PRESETS = {
+  ballroom: {
+    theme: 'acid',
+    website: 'www.ballroom.wtf',
+    title: 'Ballroom',
+    subtitle: 'A ROOM FOR EVERY BALL',
+    logo: 'Ballroom.png'
+  },
+  prime: {
+    theme: 'corporate',
+    website: 'www.primeupyour.life',
+    title: 'PЯIME',
+    subtitle: 'UP YOUR LIFE',
+    logo: 'prime.gif'
+  },
+  vip: {
+    theme: 'neon-raver',
+    website: 'PNPATVIP.COM',
+    title: 'THE VIP ROOM',
+    subtitle: 'Where you get LIT',
+    logo: 'vip.gif'
+  },
+  karen: {
+    theme: 'corporate',
+    website: 'soundcloud.com/djkarenfromfinance',
+    title: 'The Financial Report',
+    subtitle: 'Monthly Regulated Basslines.',
+    logo: 'karen.png',
+    passcode: 'DJ Karen from finance'
+  },
+  custom_1776844733964: {
+    passcode: 'DJ Karen from finance',
+    website: "❝𝔖𝕞𝕠𝕜𝕖 ℕ' 𝔖𝕥𝕣𝕠𝕜𝕖❞",
+    title: 'ʜᴧᴜᴢʙᴇᴀᴛꜱ.ꜰᴍ',
+    subtitle: 'methflixxx➕',
+    logo: 'HAUZ_SPIN.gif',
+    theme: 'custom',
+    hue1: 301,
+    hue2: 75,
+    hue3: 143,
+    hue4: 261,
+    hueSolid: 94,
+    topRightMode: 'custom-text',
+    doseTimerMode: 'up',
+    meetingId: '6377006377',
+    customText: 'IF YOU STAY LIT, THEN NO NEED TO GET LIT! 🔥',
+    customTextEmojiGradient: false
+  },
+  custom_1777603298835: {
+    passcode: 'DJ Karen from finance',
+    website: 'getlitter.cloud',
+    title: 'getlitter',
+    subtitle: 'tools by karen',
+    logo: 'getlitter.png',
+    theme: 'corporate',
+    hue1: 338,
+    hue2: 79,
+    hue3: 29,
+    hue4: 310,
+    hueSolid: 26,
+    topRightMode: 'custom-text',
+    doseTimerMode: 'up',
+    meetingId: '6377006377',
+    customText: 'NO NEED TO GET LIT, IF YOU JUST STAY LIT',
+    customTextEmojiGradient: false
+  },
+  custom_1778118113661: {
+    passcode: 'DJ Karen from finance',
+    website: 'ballroom.wtf',
+    title: 'Ballroom',
+    subtitle: 'A ROOM FOR EVERY BALL',
+    logo: 'ballroom_3d.gif',
+    theme: 'acid',
+    hue1: 0,
+    hue2: 0,
+    hue3: 200,
+    hue4: 0,
+    hueSolid: 129,
+    topRightMode: 'custom-text',
+    doseTimerMode: 'up',
+    meetingId: '6377006377',
+    customText: 'NO NEED TO GET LIT, IF YOU JUST STAY LIT',
+    customTextEmojiGradient: false
+  },
+  custom_1778514021380: {
+    passcode: 'DJ Karen from finance',
+    website: 'Ballroom.wtf',
+    title: 'the Ballroom',
+    subtitle: 'smells like slags in here',
+    logo: 'ballroom_3d.gif',
+    theme: 'custom',
+    hue1: 90,
+    hue2: 305,
+    hue3: 108,
+    hue4: 116,
+    hueSolid: 26,
+    topRightMode: 'dose',
+    doseTimerMode: 'up',
+    meetingId: '6377006377',
+    customText: 'NO NEED TO GET LIT, IF YOU JUST STAY LIT',
+    customTextEmojiGradient: false,
+    websiteIcon: 'auto',
+    nowPlayingEnabled: false,
+    nowPlayingUrl: 'http://localhost:8766',
+    nowPlayingTitleTemplate: '#title',
+    nowPlayingSubtitleTemplate: '#artist'
+  }
+};
+
+function normalizeConfig(rawConfig) {
+  const safe = rawConfig && typeof rawConfig === 'object' ? rawConfig : {};
+  const allowedThemes = new Set(['acid', 'corporate', 'blackout', 'magenta', 'neon-raver', 'custom', 'solid']);
+  const allowedTopRightModes = new Set(['passcode', 'meeting-timer', 'dose', 'meeting-id', 'clock', 'custom-text']);
+  const allowedDoseTimerModes = new Set(['up', 'down']);
+
+  function clampHue(val, def) {
+    if (typeof val === 'number' && Number.isFinite(val)) return Math.max(0, Math.min(360, Math.round(val)));
+    if (typeof val === 'string' && val.trim() !== '') {
+      const n = Number(val);
+      if (Number.isFinite(n)) return Math.max(0, Math.min(360, Math.round(n)));
+    }
+    return def;
+  }
+
+  return {
+    passcode: typeof safe.passcode === 'string' ? safe.passcode : 'DJ Karen from finance',
+    website: typeof safe.website === 'string' ? safe.website : 'soundcloud.com/djkarenfromfinance',
+    title: typeof safe.title === 'string' ? safe.title : 'The Financial Report',
+    subtitle: typeof safe.subtitle === 'string' ? safe.subtitle : 'Monthly Regulated Basslines.',
+    logo: typeof safe.logo === 'string' ? safe.logo : '',
+    theme: allowedThemes.has(safe.theme) ? safe.theme : 'acid',
+    hue1: clampHue(safe.hue1, 30),
+    hue2: clampHue(safe.hue2, 170),
+    hue3: clampHue(safe.hue3, 280),
+    hue4: clampHue(safe.hue4, 340),
+    hueSolid: clampHue(safe.hueSolid, 200),
+    topRightMode: allowedTopRightModes.has(safe.topRightMode) ? safe.topRightMode : 'meeting-id',
+    doseTimerMode: allowedDoseTimerModes.has(safe.doseTimerMode) ? safe.doseTimerMode : 'up',
+    meetingId: typeof safe.meetingId === 'string' ? safe.meetingId : '',
+    customText: typeof safe.customText === 'string' ? safe.customText : ''
+  };
+}
+
+function getEl(id) {
+  const el = document.getElementById(id);
+  if (!el) {
+    throw new Error(`Missing required element: #${id}`);
+  }
+  return el;
+}
+
+function showNotification(message, type = 'error') {
+  const pill = document.getElementById('error-pill');
+  if (!pill) return;
+  pill.textContent = message;
+  pill.dataset.notifType = type;
+  pill.classList.add('is-visible');
+}
+
+function showError(message) { showNotification(message, 'error'); }
+function showSuccess(message) { showNotification(message, 'success'); }
+
+let meetingTimerInterval = null;
+const MEETING_START_KEY = 'overlayMeetingStartMsV1';
+let doseTimerInterval = null;
+const DOSE_DATA_KEY = 'overlayDoseDataV1';
+const DOSE_COUNTDOWN_MS = 60 * 60 * 1000;
+let clockInterval = null;
+let timerEditBuffer = '';
+let isTimerEditing = false;
+let doseEditBuffer = '';
+let isDoseEditing = false;
+
+function stopClock() {
+  if (clockInterval) {
+    clearInterval(clockInterval);
+    clockInterval = null;
+  }
+}
+
+function formatNowAsTimestamp() {
+  const d = new Date();
+  const pad = (n) => String(n).padStart(2, '0');
+  const yyyy = d.getFullYear();
+  const MM = pad(d.getMonth() + 1);
+  const dd = pad(d.getDate());
+  const hours24 = d.getHours();
+  const ampm = hours24 >= 12 ? 'PM' : 'AM';
+  const hours12 = (hours24 % 12) === 0 ? 12 : (hours24 % 12);
+  const hh = pad(hours12);
+  const mm = pad(d.getMinutes());
+  const ss = pad(d.getSeconds());
+  return `${yyyy}-${MM}-${dd} ${hh}:${mm}:${ss} ${ampm}`;
+}
+
+function startClock(targetEl) {
+  stopClock();
+  if (!targetEl) return;
+  const tick = () => {
+    targetEl.textContent = formatNowAsTimestamp();
+  };
+  tick();
+  clockInterval = setInterval(tick, 1000);
+}
+
+function formatSecondsAsClock(totalSeconds) {
+  const s = Math.max(0, Math.floor(totalSeconds));
+  return [
+    Math.floor(s / 3600),
+    Math.floor((s % 3600) / 60),
+    s % 60,
+  ].map((n) => String(n).padStart(2, '0')).join(':');
+}
+
+function getDoseData() {
+  try {
+    const raw = localStorage.getItem(DOSE_DATA_KEY);
+    if (!raw) return null;
+    const o = JSON.parse(raw);
+    if (!o || (o.dir !== 'up' && o.dir !== 'down') || typeof o.t !== 'number' || !Number.isFinite(o.t)) return null;
+    return o;
+  } catch {
+    return null;
+  }
+}
+
+function setDoseData(dir, t) {
+  localStorage.setItem(DOSE_DATA_KEY, JSON.stringify({ dir, t }));
+}
+
+function clearDoseData() {
+  localStorage.removeItem(DOSE_DATA_KEY);
+}
+
+function initDoseAnchor(dir) {
+  const t = dir === 'up' ? Date.now() : Date.now() + DOSE_COUNTDOWN_MS;
+  setDoseData(dir, t);
+  return t;
+}
+
+function stopDoseTimer() {
+  if (doseTimerInterval) {
+    clearInterval(doseTimerInterval);
+    doseTimerInterval = null;
+  }
+}
+
+function startDoseTimer(targetEl, doseTimerMode) {
+  stopDoseTimer();
+  let data = getDoseData();
+  if (!data || data.dir !== doseTimerMode) {
+    initDoseAnchor(doseTimerMode);
+    data = getDoseData();
+  }
+
+  function tick() {
+    const d = getDoseData();
+    if (!d || d.dir !== doseTimerMode) return;
+    const now = Date.now();
+    if (doseTimerMode === 'up') {
+      targetEl.textContent = `DOSE: ${formatSecondsAsClock((now - d.t) / 1000)}`;
+    } else {
+      targetEl.textContent = `DOSE: ${formatSecondsAsClock((d.t - now) / 1000)}`;
+    }
+  }
+
+  tick();
+  doseTimerInterval = setInterval(tick, 250);
+}
+
+function renderDoseEdit(targetEl) {
+  const padded = doseEditBuffer.padEnd(6, '_').slice(0, 6);
+  const hh = padded.slice(0, 2);
+  const mm = padded.slice(2, 4);
+  const ss = padded.slice(4, 6);
+  targetEl.textContent = `SET DOSE: ${hh}:${mm}:${ss}`;
+}
+
+function beginDoseEdit() {
+  isDoseEditing = true;
+  doseEditBuffer = '';
+}
+
+function endDoseEdit() {
+  isDoseEditing = false;
+  doseEditBuffer = '';
+}
+
+function tryCommitDoseEdit(doseTimerMode) {
+  if (doseEditBuffer.length !== 6) return false;
+  const hh = Number(doseEditBuffer.slice(0, 2));
+  const mm = Number(doseEditBuffer.slice(2, 4));
+  const ss = Number(doseEditBuffer.slice(4, 6));
+  if (!Number.isFinite(hh) || !Number.isFinite(mm) || !Number.isFinite(ss)) return false;
+  if (mm > 59 || ss > 59) return false;
+  const desiredMs = ((hh * 3600) + (mm * 60) + ss) * 1000;
+  const t = doseTimerMode === 'up' ? (Date.now() - desiredMs) : (Date.now() + desiredMs);
+  setDoseData(doseTimerMode, t);
+  return true;
+}
+
+function formatElapsed(ms) {
+  return formatSecondsAsClock(ms / 1000);
+}
+
+function getMeetingStartMs() {
+  const raw = localStorage.getItem(MEETING_START_KEY);
+  const n = raw ? Number(raw) : NaN;
+  return Number.isFinite(n) && n > 0 ? n : null;
+}
+
+function setMeetingStartMs(ms) {
+  localStorage.setItem(MEETING_START_KEY, String(ms));
+}
+
+function clearMeetingStartMs() {
+  localStorage.removeItem(MEETING_START_KEY);
+}
+
+function toDatetimeLocalValue(ms) {
+  const d = new Date(ms);
+  const pad = (n) => String(n).padStart(2, '0');
+  const yyyy = d.getFullYear();
+  const MM = pad(d.getMonth() + 1);
+  const dd = pad(d.getDate());
+  const hh = pad(d.getHours());
+  const mm = pad(d.getMinutes());
+  return `${yyyy}-${MM}-${dd}T${hh}:${mm}`;
+}
+
+function parseDatetimeLocalValue(value) {
+  if (!value || typeof value !== 'string') return null;
+  const ms = new Date(value).getTime();
+  return Number.isFinite(ms) ? ms : null;
+}
+
+function stopMeetingTimer() {
+  if (meetingTimerInterval) {
+    clearInterval(meetingTimerInterval);
+    meetingTimerInterval = null;
+  }
+}
+
+function startMeetingTimer(targetEl) {
+  stopMeetingTimer();
+  let startMs = getMeetingStartMs();
+  if (startMs == null) { startMs = Date.now(); setMeetingStartMs(startMs); }
+
+  function tick() {
+    const elapsed = Date.now() - startMs;
+    targetEl.textContent = `MEETING: ${formatElapsed(elapsed)}`;
+  }
+
+  tick();
+  meetingTimerInterval = setInterval(tick, 250);
+}
+
+function setMeetingElapsedSeconds(seconds) {
+  const s = Math.max(0, Math.floor(seconds));
+  setMeetingStartMs(Date.now() - (s * 1000));
+}
+
+function renderTimerEdit(targetEl) {
+  const padded = timerEditBuffer.padEnd(6, '_').slice(0, 6);
+  const hh = padded.slice(0, 2);
+  const mm = padded.slice(2, 4);
+  const ss = padded.slice(4, 6);
+  targetEl.textContent = `SET TIMER: ${hh}:${mm}:${ss}`;
+}
+
+function tryCommitTimerEdit() {
+  if (timerEditBuffer.length !== 6) return false;
+  const hh = Number(timerEditBuffer.slice(0, 2));
+  const mm = Number(timerEditBuffer.slice(2, 4));
+  const ss = Number(timerEditBuffer.slice(4, 6));
+  if (!Number.isFinite(hh) || !Number.isFinite(mm) || !Number.isFinite(ss)) return false;
+  if (mm > 59 || ss > 59) return false;
+  setMeetingElapsedSeconds((hh * 3600) + (mm * 60) + ss);
+  return true;
+}
+
+function beginTimerEdit() {
+  isTimerEditing = true;
+  timerEditBuffer = '';
+}
+
+function endTimerEdit() {
+  isTimerEditing = false;
+  timerEditBuffer = '';
+}
+
+/** Display grouping: xxx xxx xxxx (3-3-4); extra digits follow as another segment. */
+function formatMeetingIdDisplay(raw) {
+  const s = raw == null ? '' : String(raw);
+  const digits = s.replace(/\D/g, '');
+  if (!digits) {
+    const t = s.trim();
+    return t || '—';
+  }
+  const parts = [];
+  let i = 0;
+  const chunkSizes = [3, 3, 4];
+  for (const len of chunkSizes) {
+    if (i >= digits.length) break;
+    parts.push(digits.slice(i, i + len));
+    i += len;
+  }
+  if (i < digits.length) {
+    parts.push(digits.slice(i));
+  }
+  return parts.join(' ');
+}
+
+/** Briefly add a class to trigger a CSS keyframe, then remove it so it can re-fire next time. */
+function animPop(el) {
+  if (!el) return;
+  el.classList.remove('anim-pop');
+  void el.offsetWidth; // force reflow
+  el.classList.add('anim-pop');
+}
+
+/** Switch top-right panes: hide outPane instantly, animate inPane entering. */
+function switchPane(outPane, inPane) {
+  if (!outPane || !inPane) return;
+  if (outPane.classList.contains('is-hidden') && !inPane.classList.contains('is-hidden')) return;
+
+  outPane.classList.add('is-hidden');
+
+  inPane.classList.remove('is-hidden');
+  inPane.classList.remove('anim-pane-enter');
+  void inPane.offsetWidth;
+  inPane.classList.add('anim-pane-enter');
+  inPane.addEventListener('animationend', () => inPane.classList.remove('anim-pane-enter'), { once: true });
+}
+
+/** Set text on an element and pop-animate it only if the text actually changed. */
+function setTextAnimated(el, text) {
+  if (!el) return;
+  if (el.textContent === text) return;
+  el.textContent = text;
+  animPop(el);
+}
+
+let _lastTopRightMode = null;
+
+function isAbsoluteLogoPath(p) {
+  return /^https?:\/\//i.test(p) || /^data:/i.test(p) || /^file:/i.test(p) || p.startsWith('/') || /^[A-Za-z]:[\\/]/.test(p);
+}
+
+function bundledLogoForBaseName(baseName) {
+  const key = String(baseName || '').toLowerCase();
+  return BUNDLED_LOGOS.find((item) => {
+    const file = String(item.path || '').split(/[/\\]/).pop().toLowerCase();
+    return file === key;
+  }) || null;
+}
+
+function logoPathCandidates(logoPath) {
+  const p = String(logoPath || '').trim();
+  if (!p) return [];
+  if (isAbsoluteLogoPath(p)) return [p];
+
+  const out = [];
+  const add = (next) => {
+    const val = String(next || '').trim();
+    if (val && !out.includes(val)) out.push(val);
+  };
+
+  add(p);
+  const base = p.split(/[/\\]/).pop() || '';
+  if (/^brands[\\/]/i.test(p)) add(base);
+
+  const bundled = bundledLogoForBaseName(base);
+  if (bundled) add(bundled.path);
+
+  return out;
+}
+
+function logoSrcForDisplay(logoPath) {
+  const p = String(logoPath || '').trim();
+  if (!p) return '';
+  if (/^https?:\/\//i.test(p) || /^data:/i.test(p)) return p;
+  if (/^file:/i.test(p)) return p;
+  if (p.startsWith('/')) return `file://${encodeURI(p)}`;
+  if (/^[A-Za-z]:[\\/]/.test(p)) return `file:///${encodeURI(p.replace(/\\/g, '/'))}`;
+  return p;
+}
+
+function handleLogoLoad() {
+  this.classList.remove('logo--missing');
+  this.alt = 'logo';
+  this.removeAttribute('title');
+}
+
+function handleLogoError() {
+  let candidates = [];
+  try {
+    candidates = JSON.parse(this.getAttribute('data-overlay-logo-candidates') || '[]');
+  } catch {
+    candidates = [];
+  }
+
+  const currentIndex = Number(this.getAttribute('data-overlay-logo-index') || '0');
+  const nextIndex = Number.isFinite(currentIndex) ? currentIndex + 1 : 1;
+  if (nextIndex < candidates.length) {
+    this.setAttribute('data-overlay-logo-index', String(nextIndex));
+    this.src = candidates[nextIndex];
+    return;
+  }
+
+  const logoName = this.getAttribute('data-overlay-logo') || this.currentSrc || this.src || 'logo';
+  this.classList.add('logo--missing');
+  this.alt = 'logo not found';
+  this.title = `Logo not found: ${logoName}`;
+}
+
+function applyLogoElement(logoEl, logoPath) {
+  if (!logoEl) return;
+  const key = String(logoPath || '').trim();
+  logoEl.onload = handleLogoLoad;
+  logoEl.onerror = handleLogoError;
+  if (key) {
+    const candidates = logoPathCandidates(key).map(logoSrcForDisplay);
+    logoEl.setAttribute('data-overlay-logo-candidates', JSON.stringify(candidates));
+    logoEl.setAttribute('data-overlay-logo-index', '0');
+    logoEl.setAttribute('data-overlay-logo', key);
+    logoEl.classList.remove('logo--missing');
+    logoEl.alt = 'logo';
+    logoEl.removeAttribute('title');
+    logoEl.src = candidates[0] || '';
+  } else {
+    logoEl.removeAttribute('src');
+    logoEl.removeAttribute('data-overlay-logo');
+    logoEl.removeAttribute('data-overlay-logo-candidates');
+    logoEl.removeAttribute('data-overlay-logo-index');
+    logoEl.classList.add('logo--missing');
+    logoEl.alt = 'logo path missing';
+  }
+}
+
+function syncKarenLogoClass(logoPath) {
+  const wrap = document.querySelector('.logo-wrap');
+  if (!wrap) return;
+  const base = String(logoPath || '').split(/[/\\]/).pop() || '';
+  wrap.classList.toggle('logo-wrap--karen', base.toLowerCase() === 'karen.png');
+}
+
+function applyConfig(config) {
+  document.body.className = config.theme;
+  if (config.theme === 'custom') {
+    document.body.style.setProperty('--hue-1', String(config.hue1));
+    document.body.style.setProperty('--hue-2', String(config.hue2));
+    document.body.style.setProperty('--hue-3', String(config.hue3));
+    document.body.style.setProperty('--hue-4', String(config.hue4));
+    // Sync swatch colours
+    ['1','2','3','4'].forEach(i => {
+      const s = document.getElementById(`hue-swatch-${i}`);
+      if (s) s.style.background = `hsl(${config[`hue${i}`]},95%,58%)`;
+    });
+    document.body.style.removeProperty('--hue-solid');
+  } else if (config.theme === 'solid') {
+    document.body.style.setProperty('--hue-solid', String(config.hueSolid));
+    const sw = document.getElementById('hue-swatch-solid');
+    if (sw) sw.style.background = `hsl(${config.hueSolid},95%,58%)`;
+    ['1','2','3','4'].forEach(i => document.body.style.removeProperty(`--hue-${i}`));
+  } else {
+    ['1','2','3','4'].forEach(i => document.body.style.removeProperty(`--hue-${i}`));
+    document.body.style.removeProperty('--hue-solid');
+  }
+
+  setTextAnimated(document.getElementById('website'), config.website);
+
+  const topRightText = getEl('passcode-text');
+  const paneTimer = document.getElementById('mode-passcode-timer');
+  const paneMeetingId = document.getElementById('mode-meeting-id');
+  const meetingIdText = document.getElementById('meeting-id-text');
+
+  const modeChanged = config.topRightMode !== _lastTopRightMode;
+  _lastTopRightMode = config.topRightMode;
+
+  if (config.topRightMode === 'meeting-id') {
+    endTimerEdit();
+    endDoseEdit();
+    stopClock();
+    stopMeetingTimer();
+    stopDoseTimer();
+    if (modeChanged) {
+      switchPane(paneTimer, paneMeetingId);
+    }
+    if (meetingIdText) setTextAnimated(meetingIdText, formatMeetingIdDisplay(config.meetingId));
+  } else {
+    if (modeChanged) {
+      switchPane(paneMeetingId, paneTimer);
+    }
+    if (config.topRightMode === 'meeting-timer') {
+      endDoseEdit();
+      stopClock();
+      stopDoseTimer();
+      if (!isTimerEditing) startMeetingTimer(topRightText);
+    } else if (config.topRightMode === 'dose') {
+      endTimerEdit();
+      stopClock();
+      stopMeetingTimer();
+      if (!isDoseEditing) startDoseTimer(topRightText, config.doseTimerMode);
+    } else if (config.topRightMode === 'clock') {
+      endTimerEdit();
+      endDoseEdit();
+      stopMeetingTimer();
+      stopDoseTimer();
+      startClock(topRightText);
+    } else if (config.topRightMode === 'custom-text') {
+      endTimerEdit();
+      endDoseEdit();
+      stopClock();
+      stopMeetingTimer();
+      stopDoseTimer();
+      setTextAnimated(topRightText, config.customText || '');
+    } else {
+      endTimerEdit();
+      endDoseEdit();
+      stopClock();
+      stopMeetingTimer();
+      stopDoseTimer();
+      const newText = `PASSCODE: ${config.passcode}`;
+      setTextAnimated(topRightText, newText);
+    }
+  }
+
+  // Brand block — animate title/subtitle/logo on change
+  const brandBlock = document.querySelector('.brand-block');
+  const titleEl = getEl('title');
+  const subtitleEl = getEl('subtitle');
+  const logoEl = getEl('logo');
+
+  const titleChanged    = titleEl.textContent !== config.title;
+  const subtitleChanged = subtitleEl.textContent !== config.subtitle;
+  const logoChanged     = (logoEl.getAttribute('data-overlay-logo') || '') !== (config.logo || '');
+  const brandChanged    = titleChanged || subtitleChanged || logoChanged;
+
+  if (brandChanged && brandBlock) {
+    brandBlock.classList.add('is-transitioning');
+    setTimeout(() => {
+      titleEl.textContent    = config.title;
+      subtitleEl.textContent = config.subtitle;
+      applyLogoElement(logoEl, config.logo);
+      syncKarenLogoClass(config.logo);
+      brandBlock.classList.remove('is-transitioning');
+    }, 200);
+  } else {
+    titleEl.textContent    = config.title;
+    subtitleEl.textContent = config.subtitle;
+    applyLogoElement(logoEl, config.logo);
+    syncKarenLogoClass(config.logo);
+  }
+}
+
+function runConfigTests(config) {
+  console.assert(typeof config.passcode === 'string', 'CONFIG.passcode must be a string');
+  console.assert(typeof config.website === 'string', 'CONFIG.website must be a string');
+  console.assert(typeof config.title === 'string', 'CONFIG.title must be a string');
+  console.assert(typeof config.subtitle === 'string', 'CONFIG.subtitle must be a string');
+  console.assert(typeof config.logo === 'string', 'CONFIG.logo must be a string path');
+  console.assert(typeof config.meetingId === 'string', 'CONFIG.meetingId must be a string');
+  console.assert(typeof config.customText === 'string', 'CONFIG.customText must be a string');
+  console.assert(['acid', 'corporate', 'blackout', 'magenta', 'neon-raver', 'custom', 'solid'].includes(config.theme), 'CONFIG.theme must be a supported theme');
+  for (const k of ['hue1','hue2','hue3','hue4']) {
+    console.assert(
+      typeof config[k] === 'number' && Number.isFinite(config[k]) && config[k] >= 0 && config[k] <= 360,
+      `CONFIG.${k} must be a number from 0 to 360`
+    );
+  }
+  console.assert(['passcode', 'meeting-timer', 'dose', 'meeting-id', 'clock', 'custom-text'].includes(config.topRightMode), 'CONFIG.topRightMode must be a supported mode');
+  console.assert(['up', 'down'].includes(config.doseTimerMode), 'CONFIG.doseTimerMode must be up or down');
+}
+
+/**
+ * Override CONFIG fields from URL query params so OBS scenes can switch presets
+ * by changing the source URL, without touching localStorage or opening the panel.
+ *
+ * Example: ?theme=acid&title=Ballroom&logo=ballroom.png&mode=passcode&preset=ballroom
+ *
+ * Supported keys: theme, title, subtitle, website, logo, passcode, meetingId,
+ *                 customText, topRightMode (alias: mode), doseTimerMode,
+ *                 hue1, hue2, hue3, hue4, hueSolid, preset
+ */
+function applyUrlParams(base) {
+  const p = new URLSearchParams(window.location.search);
+  if (!p.toString()) return base;
+  const patch = {};
+  const str = (k) => { const v = p.get(k); if (v !== null) patch[k] = v; };
+  const num = (k) => { const v = p.get(k); if (v !== null && Number.isFinite(Number(v))) patch[k] = Number(v); };
+  str('theme'); str('title'); str('subtitle'); str('website'); str('logo');
+  str('passcode'); str('meetingId'); str('customText');
+  str('topRightMode'); str('doseTimerMode');
+  num('hue1'); num('hue2'); num('hue3'); num('hue4'); num('hueSolid');
+  if (p.has('mode')) patch.topRightMode = p.get('mode');
+  const presetKey = p.get('preset');
+  const presetPatch = presetKey && MEETING_PRESETS[presetKey] ? MEETING_PRESETS[presetKey] : {};
+  return { ...base, ...presetPatch, ...patch };
+}
+
+const RESOLVED_CONFIG = normalizeConfig(applyUrlParams(CONFIG));
+runConfigTests(RESOLVED_CONFIG);
+
+try {
+  applyConfig(RESOLVED_CONFIG);
+} catch (error) {
+  console.error(error);
+  showError(`Overlay setup error: ${error.message}`);
+}
+
+function loadSettings() {
+  try {
+    const raw = localStorage.getItem('overlaySettingsV1');
+    if (!raw) return null;
+    const parsed = JSON.parse(raw);
+    return normalizeConfig(parsed);
+  } catch {
+    return null;
+  }
+}
+
+function saveSettings(config) {
+  try {
+    localStorage.setItem('overlaySettingsV1', JSON.stringify(config));
+  } catch {
+    // ignore
+  }
+}
+
+function syncTopRightSegmentsFromSelect() {
+  const sel = document.getElementById('set-topright');
+  if (!sel) return;
+  const v = sel.value;
+  document.querySelectorAll('.topright-segment').forEach((b) => {
+    const on = b.getAttribute('data-value') === v;
+    b.classList.toggle('is-active', on);
+    b.setAttribute('aria-pressed', String(on));
+  });
+}
+
+function syncThemeSegmentsFromSelect() {
+  const sel = document.getElementById('set-theme');
+  if (!sel) return;
+  const v = sel.value;
+  document.querySelectorAll('.theme-segment').forEach((b) => {
+    const on = b.getAttribute('data-value') === v;
+    b.classList.toggle('is-active', on);
+    b.setAttribute('aria-pressed', String(on));
+  });
+}
+
+function syncDoseModeSegmentsFromSelect() {
+  const sel = document.getElementById('set-dose-timer-mode');
+  if (!sel) return;
+  const v = sel.value;
+  document.querySelectorAll('.dose-mode-segment').forEach((b) => {
+    const on = b.getAttribute('data-value') === v;
+    b.classList.toggle('is-active', on);
+    b.setAttribute('aria-pressed', String(on));
+  });
+}
+
+function updateSettingsConditionalVisibility(cfg) {
+  const n = normalizeConfig(cfg);
+  const setShown = (id, show) => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.classList.toggle('settings-cond-hidden', !show);
+    if (show) {
+      el.removeAttribute('hidden');
+    } else {
+      el.setAttribute('hidden', '');
+    }
+  };
+  setShown('settings-row-hue', n.theme === 'custom');
+  setShown('settings-row-hue-solid', n.theme === 'solid');
+  setShown('cond-row-passcode', n.topRightMode === 'passcode');
+  setShown('cond-row-meeting-id', n.topRightMode === 'meeting-id');
+  setShown('cond-row-custom-text', n.topRightMode === 'custom-text');
+  setShown('cond-row-dose-timer', n.topRightMode === 'dose');
+  setShown('cond-row-timer-start', n.topRightMode === 'meeting-timer');
+}
+
+function initSettingsSectionToggles(root, onSectionToggle) {
+  if (!root) return;
+  root.querySelectorAll('.settings-section--collapsible .settings-section-toggle').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const section = btn.closest('.settings-section');
+      if (!section) return;
+      section.classList.toggle('settings-section--collapsed');
+      const collapsed = section.classList.contains('settings-section--collapsed');
+      btn.setAttribute('aria-expanded', String(!collapsed));
+      if (typeof onSectionToggle === 'function') onSectionToggle();
+    });
+  });
+}
+
+function bindSettingsPanel(defaultConfig) {
+  const wrap = document.getElementById('settings-wrap');
+  const toggle = document.getElementById('settings-toggle');
+  const btnHide = document.getElementById('settings-hide');
+  const btnReset = document.getElementById('settings-reset');
+  const btnTimerReset = document.getElementById('settings-timer-reset');
+  const btnDoseReset = document.getElementById('settings-dose-reset');
+  const topRightPill = document.getElementById('passcode');
+  const topRightText = document.getElementById('passcode-text');
+
+  const theme = document.getElementById('set-theme');
+  const website = document.getElementById('set-website');
+  const passcode = document.getElementById('set-passcode');
+  const topRightMode = document.getElementById('set-topright');
+  const timerStart = document.getElementById('set-timer-start');
+  const title = document.getElementById('set-title');
+  const subtitle = document.getElementById('set-subtitle');
+  const logo = document.getElementById('set-logo');
+  const meetingIdInput = document.getElementById('set-meeting-id');
+  const customTextInput = document.getElementById('set-custom-text');
+  const hue1Input = document.getElementById('set-hue-1');
+  const hue2Input = document.getElementById('set-hue-2');
+  const hue3Input = document.getElementById('set-hue-3');
+  const hue4Input = document.getElementById('set-hue-4');
+  const hueSolidInput = document.getElementById('set-hue-solid');
+  const doseTimerModeSelect = document.getElementById('set-dose-timer-mode');
+
+  if (!wrap || !toggle || !btnHide || !btnReset || !btnTimerReset || !btnDoseReset || !theme || !website || !passcode || !topRightMode || !timerStart || !title || !subtitle || !logo || !meetingIdInput || !customTextInput || !hue1Input || !hue2Input || !hue3Input || !hue4Input || !hueSolidInput || !doseTimerModeSelect) {
+    return;
+  }
+
+  function setOpen(open) {
+    wrap.classList.toggle('is-open', open);
+  }
+
+  function readForm() {
+    return normalizeConfig({
+      theme: theme.value,
+      website: website.value,
+      passcode: passcode.value,
+      topRightMode: topRightMode.value,
+      title: title.value,
+      subtitle: subtitle.value,
+      logo: logo.value,
+      meetingId: meetingIdInput.value,
+      customText: customTextInput.value,
+      hue1: Number(hue1Input.value),
+      hue2: Number(hue2Input.value),
+      hue3: Number(hue3Input.value),
+      hue4: Number(hue4Input.value),
+      hueSolid: Number(hueSolidInput.value),
+      doseTimerMode: doseTimerModeSelect.value
+    });
+  }
+
+  function writeForm(cfg) {
+    const n = normalizeConfig(cfg);
+    theme.value = n.theme;
+    website.value = n.website;
+    passcode.value = n.passcode;
+    topRightMode.value = n.topRightMode;
+    title.value = n.title;
+    subtitle.value = n.subtitle;
+    logo.value = n.logo;
+    meetingIdInput.value = n.meetingId;
+    customTextInput.value = n.customText;
+    hue1Input.value = String(n.hue1);
+    hue2Input.value = String(n.hue2);
+    hue3Input.value = String(n.hue3);
+    hue4Input.value = String(n.hue4);
+    hueSolidInput.value = String(n.hueSolid);
+    doseTimerModeSelect.value = n.doseTimerMode;
+    const startMs = getMeetingStartMs();
+    timerStart.value = toDatetimeLocalValue(startMs ?? Date.now());
+    syncTopRightSegmentsFromSelect();
+    syncThemeSegmentsFromSelect();
+    syncDoseModeSegmentsFromSelect();
+    updateSettingsConditionalVisibility(n);
+  }
+
+  const presetWrap = document.getElementById('meeting-presets');
+  const presetButtons = presetWrap ? [...presetWrap.querySelectorAll('[data-preset]')] : [];
+
+  function setActivePresetButton(activeBtn) {
+    for (const b of presetButtons) {
+      b.classList.toggle('is-active', b === activeBtn);
+    }
+  }
+
+  function configMatchesPreset(cfg, presetKey) {
+    const p = MEETING_PRESETS[presetKey];
+    if (!p) return false;
+    const n = normalizeConfig(cfg);
+    return (
+      n.theme === p.theme &&
+      n.website === p.website &&
+      n.title === p.title &&
+      n.subtitle === p.subtitle &&
+      n.logo === p.logo
+    );
+  }
+
+  function syncPresetButtonActiveState(cfg) {
+    let matched = null;
+    for (const btn of presetButtons) {
+      const key = btn.getAttribute('data-preset');
+      if (key && configMatchesPreset(cfg, key)) matched = btn;
+    }
+    setActivePresetButton(matched);
+  }
+
+  function applyFromForm() {
+    const cfg = readForm();
+    applyConfig(cfg);
+    saveSettings(cfg);
+    syncPresetButtonActiveState(cfg);
+    syncTopRightSegmentsFromSelect();
+    syncThemeSegmentsFromSelect();
+    syncDoseModeSegmentsFromSelect();
+    updateSettingsConditionalVisibility(cfg);
+  }
+
+  for (const btn of presetButtons) {
+    btn.addEventListener('click', () => {
+      const key = btn.getAttribute('data-preset');
+      const patch = key ? MEETING_PRESETS[key] : null;
+      if (!patch) return;
+      writeForm(normalizeConfig({ ...readForm(), ...patch }));
+      applyFromForm();
+    });
+  }
+
+  const initial = loadSettings() ?? defaultConfig;
+  writeForm(initial);
+  applyConfig(initial);
+  syncPresetButtonActiveState(initial);
+
+  function settingsOpen() {
+    return wrap.classList.contains('is-open');
+  }
+
+  function currentConfig() {
+    return readForm();
+  }
+
+  function ensurePillEditable() {
+    const cfg = currentConfig();
+    const editable = settingsOpen() && cfg.topRightMode === 'meeting-timer';
+    topRightPill?.classList.toggle('is-editable', editable);
+    if (!editable && isTimerEditing) {
+      endTimerEdit();
+      applyFromForm();
+    }
+    if (!settingsOpen() && isDoseEditing) {
+      endDoseEdit();
+      applyFromForm();
+    }
+  }
+
+  function refreshPanelChrome() {
+    const cfg = readForm();
+    syncTopRightSegmentsFromSelect();
+    syncThemeSegmentsFromSelect();
+    syncDoseModeSegmentsFromSelect();
+    updateSettingsConditionalVisibility(cfg);
+  }
+
+  toggle.addEventListener('click', () => {
+    const next = !wrap.classList.contains('is-open');
+    setOpen(next);
+    if (next) refreshPanelChrome();
+  });
+  btnHide.addEventListener('click', () => setOpen(false));
+  btnReset.addEventListener('click', () => {
+    localStorage.removeItem('overlaySettingsV1');
+    clearMeetingStartMs();
+    clearDoseData();
+    stopMeetingTimer();
+    stopDoseTimer();
+    stopClock();
+    endTimerEdit();
+    endDoseEdit();
+    writeForm(defaultConfig);
+    applyConfig(defaultConfig);
+    saveSettings(defaultConfig);
+    syncPresetButtonActiveState(normalizeConfig(defaultConfig));
+  });
+  btnTimerReset.addEventListener('click', () => {
+    clearMeetingStartMs();
+    timerStart.value = toDatetimeLocalValue(Date.now());
+    applyFromForm();
+  });
+  btnDoseReset.addEventListener('click', () => {
+    clearDoseData();
+    initDoseAnchor(normalizeConfig(readForm()).doseTimerMode);
+    applyFromForm();
+  });
+
+  document.querySelectorAll('[data-paste-for]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const targetId = btn.getAttribute('data-paste-for');
+      if (!targetId) return;
+      const input = document.getElementById(targetId);
+      if (!(input instanceof HTMLInputElement)) return;
+      const label = (input.getAttribute('aria-label') || input.getAttribute('placeholder') || targetId).trim();
+      const next = prompt(`Paste ${label}`, input.value || '');
+      if (next == null) return;
+      input.value = String(next);
+      input.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+  });
+  timerStart.addEventListener('change', () => {
+    const ms = parseDatetimeLocalValue(timerStart.value);
+    if (!ms) return;
+    setMeetingStartMs(ms);
+    applyFromForm();
+  });
+
+  document.querySelectorAll('.topright-segment').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const v = btn.getAttribute('data-value');
+      if (!v || !topRightMode) return;
+      topRightMode.value = v;
+      applyFromForm();
+    });
+  });
+
+  document.querySelectorAll('.theme-segment').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const v = btn.getAttribute('data-value');
+      if (!v || !theme) return;
+      theme.value = v;
+      applyFromForm();
+    });
+  });
+
+  document.querySelectorAll('.dose-mode-segment').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const v = btn.getAttribute('data-value');
+      if (!v || !doseTimerModeSelect) return;
+      doseTimerModeSelect.value = v;
+      applyFromForm();
+    });
+  });
+
+  for (const el of [theme, website, passcode, meetingIdInput, customTextInput, title, subtitle, logo, hue1Input, hue2Input, hue3Input, hue4Input, hueSolidInput]) {
+    el.addEventListener('input', applyFromForm);
+    el.addEventListener('change', applyFromForm);
+  }
+
+  const settingsPanelEl = document.getElementById('settings-panel');
+
+  function isPasteTarget(el) {
+    if (!(el instanceof HTMLInputElement)) return false;
+    if (el.disabled || el.readOnly) return false;
+    if (el.classList.contains('settings-select-hidden')) return false;
+    const skip = new Set(['range', 'checkbox', 'radio', 'file', 'button', 'submit', 'color', 'hidden']);
+    if (skip.has(el.type)) return false;
+    return true;
+  }
+
+  function insertTextAtSelection(input, text) {
+    const value = String(input.value ?? '');
+    const len = value.length;
+    const start = typeof input.selectionStart === 'number' ? input.selectionStart : len;
+    const end = typeof input.selectionEnd === 'number' ? input.selectionEnd : len;
+    input.value = value.slice(0, start) + text + value.slice(end);
+    const caret = start + text.length;
+    if (typeof input.setSelectionRange === 'function') input.setSelectionRange(caret, caret);
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+  }
+
+  settingsPanelEl?.addEventListener('paste', (e) => {
+    const t = e.target;
+    if (!isPasteTarget(t)) return;
+    const text = e.clipboardData?.getData('text/plain');
+    if (typeof text !== 'string') return;
+    e.preventDefault();
+    insertTextAtSelection(t, text);
+  }, true);
+
+  settingsPanelEl?.addEventListener('keydown', async (e) => {
+    const t = e.target;
+    if (!isPasteTarget(t)) return;
+    const isV = (e.key || '').toLowerCase() === 'v';
+    if (!isV) return;
+    const mod = e.metaKey || e.ctrlKey;
+    if (!mod) return;
+    try {
+      const text = await navigator.clipboard.readText();
+      if (typeof text !== 'string') return;
+      e.preventDefault();
+      insertTextAtSelection(t, text);
+    } catch {
+      // If native paste works, let it happen.
+    }
+  }, true);
+
+  topRightPill?.addEventListener('click', () => {
+    const cfg = currentConfig();
+    if (!topRightText) return;
+    if (cfg.topRightMode === 'meeting-timer') {
+      if (!settingsOpen()) return;
+      endDoseEdit();
+      stopClock();
+      beginTimerEdit();
+      stopMeetingTimer();
+      renderTimerEdit(topRightText);
+      return;
+    }
+    if (cfg.topRightMode === 'dose') {
+      if (!settingsOpen() && isTimerEditing) {
+        endTimerEdit();
+      }
+      endTimerEdit();
+      stopClock();
+      beginDoseEdit();
+      stopDoseTimer();
+      renderDoseEdit(topRightText);
+      return;
+    }
+    if (cfg.topRightMode === 'custom-text') {
+      const next = prompt('Set top-right text', cfg.customText || '');
+      if (next == null) return;
+      customTextInput.value = String(next);
+      customTextInput.dispatchEvent(new Event('input', { bubbles: true }));
+    }
+  });
+
+  topRightPill?.addEventListener('dblclick', () => {
+    const cfg = currentConfig();
+    if (cfg.topRightMode !== 'dose') return;
+    endDoseEdit();
+    clearDoseData();
+    initDoseAnchor(cfg.doseTimerMode);
+    applyFromForm();
+  });
+
+  window.addEventListener('keydown', (e) => {
+    if (!topRightText) return;
+    // Don't hijack typing while the user is in a form field.
+    const t = e.target;
+    if (t instanceof HTMLInputElement || t instanceof HTMLSelectElement || t instanceof HTMLTextAreaElement) return;
+
+    if (isDoseEditing) {
+      if (e.key === 'Escape') {
+        endDoseEdit();
+        applyFromForm();
+        return;
+      }
+      if (e.key === 'Backspace') {
+        doseEditBuffer = doseEditBuffer.slice(0, -1);
+        renderDoseEdit(topRightText);
+        e.preventDefault();
+        return;
+      }
+      if (e.key === 'Enter') {
+        if (tryCommitDoseEdit(normalizeConfig(currentConfig()).doseTimerMode)) {
+          endDoseEdit();
+          applyFromForm();
+        }
+        e.preventDefault();
+        return;
+      }
+      if (/^\d$/.test(e.key)) {
+        if (doseEditBuffer.length < 6) {
+          doseEditBuffer += e.key;
+          renderDoseEdit(topRightText);
+          if (doseEditBuffer.length === 6 && tryCommitDoseEdit(normalizeConfig(currentConfig()).doseTimerMode)) {
+            endDoseEdit();
+            applyFromForm();
+          }
+        }
+        e.preventDefault();
+      }
+      return;
+    }
+
+    if (!isTimerEditing) return;
+    if (!settingsOpen()) {
+      endTimerEdit();
+      applyFromForm();
+      return;
+    }
+
+    if (e.key === 'Escape') {
+      endTimerEdit();
+      applyFromForm();
+      return;
+    }
+    if (e.key === 'Backspace') {
+      timerEditBuffer = timerEditBuffer.slice(0, -1);
+      renderTimerEdit(topRightText);
+      e.preventDefault();
+      return;
+    }
+    if (e.key === 'Enter') {
+      if (tryCommitTimerEdit()) {
+        endTimerEdit();
+        timerStart.value = toDatetimeLocalValue(getMeetingStartMs() ?? Date.now());
+        applyFromForm();
+      }
+      e.preventDefault();
+      return;
+    }
+    if (/^\d$/.test(e.key)) {
+      if (timerEditBuffer.length < 6) {
+        timerEditBuffer += e.key;
+        renderTimerEdit(topRightText);
+        if (timerEditBuffer.length === 6 && tryCommitTimerEdit()) {
+          endTimerEdit();
+          timerStart.value = toDatetimeLocalValue(getMeetingStartMs() ?? Date.now());
+          applyFromForm();
+        }
+      }
+      e.preventDefault();
+    }
+  });
+
+  wrap.addEventListener('transitionend', ensurePillEditable);
+  ensurePillEditable();
+
+  initSettingsSectionToggles(document.getElementById('settings-panel'), refreshPanelChrome);
+}
+
+try {
+  bindSettingsPanel(RESOLVED_CONFIG);
+} catch (error) {
+  console.error(error);
+  showError(`Settings panel error: ${error.message}`);
+}
+
+(() => {
+  const root = document.documentElement;
+  const start = performance.now();
+  const card = document.querySelector('.brand-block');
+
+  function tick(now) {
+    const t = (now - start) / 1000;
+    const spin = Math.round((t * 22) % 360);
+    const glow = 0.5 + ((Math.sin(t * 1.8) + 1) * 0.2);
+    const dot = 0.94 + ((Math.sin(t * 3.2) + 1) * 0.06);
+    const sweepProgress = (t % 12) / 12;
+    const sweepLeft = Math.round(-60 + (200 * sweepProgress));
+    const sweepOpacity = 0.14 + ((Math.sin(t * 0.52) + 1) * 0.05);
+
+    root.style.setProperty('--spin-angle', `${spin}deg`);
+    root.style.setProperty('--logo-glow', glow.toFixed(3));
+    root.style.setProperty('--dot-scale', dot.toFixed(3));
+    root.style.setProperty('--sweep-opacity', sweepOpacity.toFixed(3));
+
+    if (card) {
+      card.style.setProperty('--sweep-left', `${sweepLeft}%`);
+    }
+
+    requestAnimationFrame(tick);
+  }
+
+  requestAnimationFrame(tick);
+})();
+</script>
+</body>
+</html>

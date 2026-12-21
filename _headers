@@ -1,0 +1,14 @@
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(self), geolocation=(), payment=(), usb=(), display-capture=(self), autoplay=(self "https://w.soundcloud.com")
+  Content-Security-Policy: default-src 'self'; base-uri 'self'; object-src 'none'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://w.soundcloud.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; frame-src 'self' https://w.soundcloud.com; connect-src 'self' https://cdn.jsdelivr.net; media-src 'self'; font-src 'self' data:
+
+/*.html
+  Cache-Control: no-cache
+
+/
+  Cache-Control: no-cache
+
+/assets/*
+  Cache-Control: public, max-age=604800

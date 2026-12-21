@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Explore 16 live OBS overlay themes, including VIP Signal, three winter holiday looks, Halloween and Spooktober. Customize logos, timers, rotating messages and Now Playing." />
+  <title>Zoom Meeting Overlay | Live 3D Broadcast Chamber</title>
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/"
+    }
+  }
+  </script>
+  <link rel="stylesheet" href="landing.css?v=themes-20261126" />
+</head>
+<body>
+  <main class="overlay-surface" id="overlay-surface" aria-label="Live Zoom Meeting Overlay">
+    <iframe
+      id="overlay-frame"
+      title="Live Zoom Meeting Overlay controls and preview"
+      src="about:blank"
+      data-overlay-src="dist/landing-overlay-demo.html"
+      width="1280"
+      height="720"
+      allow="clipboard-read; clipboard-write; microphone; display-capture"
+    ></iframe>
+  </main>
+  <script src="landing-public-assets.js?v=themes-20261126"></script>
+  <script src="landing-3d.js?v=themes-20261126"></script>
+</body>
+</html>

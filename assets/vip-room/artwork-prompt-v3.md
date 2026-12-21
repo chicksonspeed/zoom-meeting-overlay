@@ -1,0 +1,9 @@
+# VIP Room — technical chrome revision
+
+Created with the built-in image-generation tool. Inputs: supplied `image (16).jpg` and `image (18).jpg`. The supplied screenshot establishes the simpler Halloween overlay this revision is intended to improve upon.
+
+Master: `chrome-tech-plaque-v3.png`. Optimized runtime asset: `chrome-tech-plaque-v3.webp`, embedded in the standalone HTML. Violet smoke and faint cobweb alpha textures are retained from the second revision. Edge circuits, scanners, spectrum bars, phase track, and restrained text glitches are animated in the overlay code. The spectrum is decorative, not an audio measurement.
+
+Final prompt:
+
+Use case: stylized-concept. Create ONE premium cyber-gothic THE VIP ROOM chrome logo plate for a high-tech nightclub live video overlay. Use the supplied reference plaque for the chrome silver + purple neon + orange accents identity, but REDESIGN it to look like futuristic precision machined hardware rather than a traditional sign. Wide 3:1 landscape alpha-transparent isolated graphic, closely fills image with small transparent margins. Text exactly: large THE VIP ROOM; below smaller TRICK N TWEAK. Ultra-bold condensed angular techno lettering in dimensional liquid chrome, polished highlights, tiny engraved microcircuits, illuminated purple grooves and sharp amber accents. Angular layered black titanium beveled housing, vented slits, small precision fasteners, violet edge light. Restrained crown silhouette integrated into upper housing. No large ornamental royal crown. No marble, no curly filigree, no pumpkins, no disco balls, no bats, no smoke, no background, no checkerboard. True transparency outside housing. Text must be crisp and legible even scaled to 500px wide. This should look expensive, technical, flashier and cooler than a simple neon text badge.

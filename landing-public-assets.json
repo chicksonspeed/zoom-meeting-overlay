@@ -1,0 +1,99 @@
+{
+  "version": 1,
+  "initialTransferBudgetBytes": 5242880,
+  "thumbnailBudgetBytes": 524288,
+  "entrypoints": [
+    "index.html",
+    "404.html",
+    "_headers",
+    "landing.css",
+    "landing-3d.js",
+    "landing-demo-bootstrap.js",
+    "landing-public-assets.js",
+    "assets/wireframe-room-fallback.png",
+    "dist/landing-overlay-demo.html"
+  ],
+  "logos": [
+    {
+      "name": "Karen",
+      "source": "brands/karen.png",
+      "publicPath": "assets/landing-logos/karen.webp",
+      "thumbnailPath": "assets/logo-thumbnails/karen.webp"
+    },
+    {
+      "name": "Ballroom",
+      "source": "brands/Ballroom.png",
+      "publicPath": "assets/landing-logos/ballroom.webp",
+      "thumbnailPath": "assets/logo-thumbnails/ballroom.webp"
+    },
+    {
+      "name": "Ballroom 3D",
+      "source": "brands/ballroom_3d.gif",
+      "publicPath": "assets/landing-logos/ballroom-3d.webp",
+      "thumbnailPath": "assets/logo-thumbnails/ballroom-3d.webp"
+    },
+    {
+      "name": "Ballroom 3D pink",
+      "source": "brands/ballroom_3d-pink.gif",
+      "publicPath": "assets/landing-logos/ballroom-3d-pink.webp",
+      "thumbnailPath": "assets/logo-thumbnails/ballroom-3d-pink.webp"
+    },
+    {
+      "name": "PЯIMΞ",
+      "source": "brands/prime.gif",
+      "publicPath": "assets/landing-logos/prime.webp",
+      "thumbnailPath": "assets/logo-thumbnails/prime.webp"
+    },
+    {
+      "name": "VIP",
+      "source": "brands/vip.gif",
+      "publicPath": "assets/landing-logos/vip.webp",
+      "thumbnailPath": "assets/logo-thumbnails/vip.webp"
+    },
+    {
+      "name": "HAUZ",
+      "source": "brands/HAUZ_SPIN.gif",
+      "publicPath": "assets/landing-logos/hauz-spin.webp",
+      "thumbnailPath": "assets/logo-thumbnails/hauz-spin.webp"
+    },
+    {
+      "name": "getlitter",
+      "source": "brands/getlitter.png",
+      "publicPath": "assets/landing-logos/getlitter.webp",
+      "thumbnailPath": "assets/logo-thumbnails/getlitter.webp"
+    },
+    {
+      "name": "staylit",
+      "source": "brands/staylit.png",
+      "publicPath": "assets/landing-logos/staylit.webp",
+      "thumbnailPath": "assets/logo-thumbnails/staylit.webp"
+    },
+    {
+      "name": "IF YOU STAY LIT",
+      "source": "brands/IF_YOU_STAY_LIT.gif",
+      "publicPath": "assets/landing-logos/if-you-stay-lit.webp",
+      "thumbnailPath": "assets/logo-thumbnails/if-you-stay-lit.webp"
+    },
+    {
+      "name": "MXXX",
+      "source": "brands/MXXX.png",
+      "publicPath": "assets/landing-logos/mxxx.webp",
+      "thumbnailPath": "assets/logo-thumbnails/mxxx.webp"
+    },
+    {
+      "name": "nuke",
+      "source": "brands/nuke.png",
+      "publicPath": "assets/landing-logos/nuke.webp",
+      "thumbnailPath": "assets/logo-thumbnails/nuke.webp"
+    }
+  ],
+  "forbiddenArtifactNames": [
+    ".DS_Store",
+    "CUM_BUCKET",
+    ".psd",
+    "zoom_meeting_overlay_v2.html",
+    "zoom_meeting_overlay (1).html",
+    "CR7_AUDIT.md",
+    "CR7_REMEDIATION_PLAN.md"
+  ]
+}

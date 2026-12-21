@@ -1,0 +1,5 @@
+# Web reference extraction
+
+Generated with the built-in imagegen tool, using the latest supplied image as the edit target.
+
+Use case: background-extraction. Create a clean transparent overlay asset containing ONLY the delicate spider web visible in this image. Preserve the irregular geometry closely: wispy thin crisscrossing silver-lilac and magenta silk strands spread across the top, sweeping diagonally downward to the lower-right, bright tiny pink-white luminous junctions, sparse small warm orange highlights. Preserve the uneven stretched web, not a radial Halloween spiderweb or regular triangulated mesh. Remove all background: black areas and painted silhouette, vertical light beams, nightclub scenery, text and other shapes. Every area outside the strands and small glow must have real alpha transparency. Anchor the web to the top/right boundaries, with open negative space at bottom-left. No rectangular plate, large haze, pumpkins, bats or lettering. Closely match the supplied web instead of redesigning it.
